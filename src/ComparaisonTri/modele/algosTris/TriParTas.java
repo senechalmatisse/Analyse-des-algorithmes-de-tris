@@ -1,77 +1,78 @@
 package ComparaisonTri.modele.algosTris;
 
-import java.util.*;
+import ComparaisonTri.modele.instrumentation.TableauInstrumente;
 
 /**
- * Classe implémentant l'algorithme de tri par tas.
- * <i>Le tri par tas utilise une structure d'arbre binaire pour maintenir
- * un tas, puis effectue des opérations de tamisage pour trier le tableau.</i>
+ * Tri par tas (heapsort).
+ * <i>On organise le tableau en tas binaire (chaque pere est superieur a ses fils), puis on
+ * echange repetitivement la racine (le maximum) avec le dernier element du tas, que l'on
+ * reduit d'une case avant de retablir la propriete de tas (tamisage).</i>
+ * <p>Garanti en O(n log n) et en place, mais pas adaptatif : un tableau deja trie n'est pas
+ * plus rapide a trier (la construction du tas detruit l'ordre existant).</p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriParTas extends TriImplementation {
 
-    @Override
-    public String getNomAlgo() {
-        return "TriParTas";
+    public TriParTas() {
+        super(FicheAlgorithme.de("Tri par tas", Famille.SELECTION)
+                .stable(false).adaptatif(false)
+                .complexites("O(n log n)", "O(n log n)", "O(n log n)")
+                .description("Construit un tas-max puis extrait repetitivement le maximum."));
     }
 
     @Override
-
-    public List<Integer> trier(List<Integer> tab) {
-        List<Integer> tableauCopie = new ArrayList<>(tab);
-
-        if (isListeChaqueInstantCreated()){
-            resetState(tableauCopie);
-        }
-
-        int taille = tableauCopie.size();
-
-        if(taille > 1) {
-            // Construit le tas
-            for (int i = taille/2; i >= 1; i--) {
-                tamiser(tableauCopie, i, taille);
-            }
-
-            // Trie le tableau en extrayant les éléments du tas
-            for (int i = taille; i >= 2; i--) {
-                echanger(tableauCopie, i-1, 0);
-                tamiser(tableauCopie, 1, i-1);
-            }
-        }
-
-        return tableauCopie;
+    protected void executer(TableauInstrumente t) {
+        trierPlage(t, 0, t.taille());
     }
 
     /**
-     * Descend un élément dans le tas pour maintenir la propriété du tas.
+     * Trie par tas la tranche [debut, fin[ (utilise aussi par l'Introsort).
      *
-     * @param tas Le tableau représentant le tas.
-     * @param indiceNoeud L'indice du nœud à tamiser.
-     * @param taille La taille du tas.
+     * @param t     le tableau.
+     * @param debut premier indice (inclus).
+     * @param fin   dernier indice (exclu).
      */
-    private void tamiser(List<Integer> tas, int indiceNoeud, int taille) {
-        int indiceCourant = indiceNoeud;
-        int indiceFils = 2 * indiceCourant;
+    static void trierPlage(TableauInstrumente t, int debut, int fin) {
+        int taille = fin - debut;
 
-        while (indiceFils <= taille) {
-            if (indiceFils < taille && tas.get(indiceFils-1) < tas.get(indiceFils)) {
-                incrementerComparaisons();
+        // Construction du tas : tamisage des noeuds internes, du dernier a la racine
+        for (int i = taille / 2 - 1; i >= 0; i--) {
+            tamiser(t, debut, i, taille);
+        }
 
-                indiceFils++;
+        // Extraction repetee du maximum
+        for (int dernier = taille - 1; dernier > 0; dernier--) {
+            t.echanger(debut, debut + dernier);
+            tamiser(t, debut, 0, dernier);
+        }
+    }
+
+    /**
+     * Fait descendre le noeud "noeud" dans le tas [debut, debut + taille[ (indices relatifs).
+     */
+    private static void tamiser(TableauInstrumente t, int debut, int noeud, int taille) {
+        int racine = noeud;
+
+        while (true) {
+            int fils = 2 * racine + 1;
+            if (fils >= taille) {
+                break;
             }
 
-            if (tas.get(indiceCourant-1) < tas.get(indiceFils-1)) {
-                echanger(tas, indiceCourant-1, indiceFils-1);
-
-                indiceCourant = indiceFils;
-                indiceFils = 2 * indiceCourant;
-            } else {
-                indiceFils = taille + 1;
+            // Choix du plus grand des deux fils
+            if (fils + 1 < taille && t.comparer(debut + fils, debut + fils + 1) < 0) {
+                fils++;
             }
 
-            incrementerComparaisons();
+            // Si le pere est au moins aussi grand que son plus grand fils, le tas est retabli
+            if (t.comparer(debut + racine, debut + fils) >= 0) {
+                break;
+            }
+
+            t.echanger(debut + racine, debut + fils);
+            racine = fils;
         }
     }
 }

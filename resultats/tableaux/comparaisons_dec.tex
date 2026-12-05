@@ -1,0 +1,32 @@
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Algorithme & 0 \% & 1 \% & 2 \% & 5 \% & 10 \% & 20 \% & 30 \% & 50 \% & 75 \% & 100 \% \\
+\midrule
+Tri à bulles & 1,0 & 2,3 k & 2,4 k & 2,5 k & 2,5 k & 2,5 k & 2,5 k & 2,5 k & 2,5 k & 2,5 k \\
+Tri cocktail & 1,0 & 26 & 50 & 124 & 250 & 497 & 750 & 1,2 k & 1,9 k & 2,5 k \\
+Tri pair-impair & 1,0 & 2,4 k & 2,4 k & 2,5 k & 2,5 k & 2,5 k & 2,5 k & 2,5 k & 2,5 k & 2,5 k \\
+Tri gnome & 1,0 & 49 & 98 & 246 & 498 & 992 & 1,5 k & 2,5 k & 3,8 k & 5,0 k \\
+Tri à peigne & 25 & 29 & 29 & 29 & 30 & 30 & 30 & 30 & 29 & 26 \\
+Tri par sélection & 2,5 k & 2,5 k & 2,5 k & 2,5 k & 2,5 k & 2,5 k & 2,5 k & 2,5 k & 2,5 k & 2,5 k \\
+Tri par cycles & 2,5 k & 2,5 k & 2,5 k & 2,6 k & 2,7 k & 2,9 k & 3,1 k & 3,4 k & 3,9 k & 4,4 k \\
+Tri par tas & 22 & 22 & 22 & 22 & 22 & 22 & 22 & 22 & 21 & 21 \\
+Smoothsort & 2,0 & 2,4 & 2,8 & 3,8 & 5,5 & 8,6 & 11 & 17 & 22 & 25 \\
+Tri par insertion & 1,0 & 25 & 50 & 124 & 249 & 496 & 750 & 1,2 k & 1,9 k & 2,5 k \\
+Insertion binaire & 10 & 11 & 11 & 11 & 11 & 11 & 11 & 11 & 11 & 11 \\
+Tri de Shell & 8,6 & 12 & 13 & 14 & 15 & 16 & 16 & 17 & 16 & 12 \\
+Tri fusion & 6,0 & 7,6 & 7,9 & 8,2 & 8,5 & 8,8 & 8,9 & 9,1 & 9,1 & 6,4 \\
+Fusion naturelle & 1,0 & 5,7 & 6,6 & 7,2 & 8,0 & 8,7 & 9,4 & 9,9 & 9,8 & 7,0 \\
+Timsort & 1,0 & 1,4 & 1,8 & 2,8 & 4,3 & 5,2 & 5,3 & 5,4 & 5,3 & 1,0 \\
+Quicksort (pivot dernier) & 2,5 k & 1,5 k & 1,4 k & 1,4 k & 1,4 k & 1,5 k & 1,6 k & 1,9 k & 2,2 k & 2,5 k \\
+Quicksort (médiane de 3) & 15 & 15 & 15 & 15 & 15 & 16 & 16 & 15 & 16 & 15 \\
+Introsort & 10 & 10 & 10 & 11 & 11 & 11 & 11 & 11 & 11 & 10 \\
+Tri par casiers & 2,0 & 2,0 & 2,0 & 2,0 & 2,0 & 2,0 & 2,0 & 2,0 & 2,0 & 1,0 \\
+Tri par base (LSD) & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Comparaisons par élément selon la quantité de désordre (forme « décroissant », répartition uniforme, $n = 5000$).}
+\label{tab:comparaisons-dec}
+\end{table}

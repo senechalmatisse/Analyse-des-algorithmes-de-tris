@@ -1,0 +1,22 @@
+digraph generateur {
+  graph [rankdir=BT, fontname="DejaVu Sans", fontsize=10, nodesep=0.2, ranksep=0.45, bgcolor="white", pad=0.2];
+  node  [shape=box, style="rounded,filled", fillcolor="#f4f7fb", color="#9db3cf", fontname="DejaVu Sans", fontsize=9.5, margin="0.08,0.04"];
+  edge  [color="#7a8797", arrowsize=0.7];
+
+  g    [label="<<interface>>\nGenerateur\ngenerer(), getTableau(), getMesures()", fillcolor="#e3eefb", color="#257de0"];
+  impl [label="<<abstract>>\nGenerateurImpl\ncalculDesordre() : positions\nappliquerForme() / insererElementsExterieurs()", fillcolor="#e3eefb", color="#257de0"];
+  gd   [label="GenerateurDesordre\n(toute combinaison)"];
+  i1   [label="<<abstract>>\nGenerateurDesordreIntervalle\n(debut, milieu, fin)"];
+  in   [label="<<abstract>>\nGenerateurDesordreIntervalles\n(zones)"];
+  i1d [label="...IntervalleDec"]; i1m [label="...IntervalleMel"]; i1a [label="...IntervalleAlt"];
+  ind [label="...IntervallesDec"]; inm [label="...IntervallesMel"]; ina [label="...IntervallesAlt"];
+  forme [label="<<enum>> FormeDesordre\nmel, dec, alt, loc, ext"];
+  rep   [label="<<enum>> RepartitionDesordre\ndebut, milieu, fin, zones, uniforme"];
+  mes   [label="MesuresDesordre\nInv, Runs, Rem, Exc, Ham, Max"];
+
+  impl -> g [arrowhead=empty, style=dashed];
+  gd -> impl [arrowhead=empty]; i1 -> impl [arrowhead=empty]; in -> impl [arrowhead=empty];
+  i1d -> i1 [arrowhead=empty]; i1m -> i1 [arrowhead=empty]; i1a -> i1 [arrowhead=empty];
+  ind -> in [arrowhead=empty]; inm -> in [arrowhead=empty]; ina -> in [arrowhead=empty];
+  impl -> forme [arrowhead=vee, constraint=false]; impl -> rep [arrowhead=vee, constraint=false]; impl -> mes [arrowhead=vee, constraint=false];
+}

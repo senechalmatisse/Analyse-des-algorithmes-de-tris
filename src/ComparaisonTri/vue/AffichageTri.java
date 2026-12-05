@@ -1,96 +1,87 @@
 package ComparaisonTri.vue;
 
-import java.awt.*;
-import javax.swing.*;
-import java.util.List;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.util.Locale;
 
-import ComparaisonTri.modele.algosTris.*;
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+
+import ComparaisonTri.modele.algosTris.FicheAlgorithme;
+import ComparaisonTri.modele.algosTris.Tri;
+import ComparaisonTri.modele.generateur.Generateur;
+import ComparaisonTri.modele.generateur.MesuresDesordre;
 
 /**
- * La classe AffichageTri représente un JPanel dans lequel on y retrouve trois JPanel :
+ * La classe AffichageTri represente un JPanel dans lequel on y retrouve trois JPanel :
  * <ul>
- *  <li>Panel haut : un JPanel dans lequel s'affiche le nom de l'algorithme utilisé,</li>
- *  <li>Panel centre : le JPanel où va s'afficher le tableau en train d'être trié,</li>
+ *  <li>Panel haut : le nom de l'algorithme, ses proprietes et la description du tableau,</li>
+ *  <li>Panel centre : le JPanel ou s'affiche le tableau en train d'etre trie,</li>
  *  <li>Panel bas : un JPanel dans lequel on a tous les boutons.</li>
  * </ul>
- * 
+ *
  * @see JPanel
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class AffichageTri extends JPanel {
 
-    /** Le tableau à trier. */
-    private final List<Integer> tableau;
+    private static final long serialVersionUID = 1L;
 
-    /** L'algorithme de tri sélectionné. */
-    private final Tri triSelectionne;
-
-    /** Le label affichant le nom de l'algorithme de tri. */
-    private final JLabel labelAlgo;
+    private final AffichageTableau centre;
 
     /**
-     * Le panel contenant les boutons.
-     * Le panel contenant le tableau à trier.
-     * Le panel contenant le label labelAlgo.
+     * @param lecteur    le lecteur de la trace du tri.
+     * @param tri        l'algorithme visualise.
+     * @param generateur le generateur du tableau.
      */
-    private final JPanel bas, centre, haut;
-
-    /**
-     * Constructeur de la classe AffichageTri.
-     * 
-     * @param tableau       Le tableau à trier.
-     * @param triSelectionne L'algorithme de tri sélectionné.
-     */
-    public AffichageTri(List<Integer> tableau, Tri triSelectionne) {
+    public AffichageTri(LecteurTrace lecteur, Tri tri, Generateur generateur) {
         super(new BorderLayout());
-        this.tableau = tableau;
-        this.triSelectionne = triSelectionne;
+        this.centre = new AffichageTableau(lecteur);
 
-        this.labelAlgo = creerLabel();
-        this.centre = new AffichageTableau(this.tableau, this.triSelectionne);
-        this.bas = new BoutonGUI((AffichageTableau) this.centre);
-        this.haut = creerHautPanel();
-
-        ajoutPanels();
-        setBackground(Color.GRAY);
+        add(creerHaut(tri, generateur), BorderLayout.NORTH);
+        add(centre, BorderLayout.CENTER);
+        add(new BoutonGUI(centre), BorderLayout.SOUTH);
+        setBackground(AffichageTableau.FOND);
     }
 
-    /**
-     * Crée et configure le label affichant le nom de l'algorithme de tri.
-     * 
-     * @return Le label configuré.
-     */
-    private JLabel creerLabel() {
-        JLabel label = new JLabel("Tri du tableau par : " + triSelectionne.getNomAlgo());
-
-        label.setFont(new Font("Arial", Font.BOLD, 20));
-        label.setHorizontalAlignment(SwingConstants.CENTER);
-        label.setVerticalAlignment(SwingConstants.CENTER);
-
-        return label;
+    /** @return le panneau d'affichage du tableau. */
+    public AffichageTableau getAffichageTableau() {
+        return centre;
     }
 
-    /**
-     * Crée et configure le panneau contenant le label.
-     * 
-     * @return Le panneau configuré.
-     */
-    private JPanel creerHautPanel() {
-        JPanel panel = new JPanel();
+    private static JPanel creerHaut(Tri tri, Generateur generateur) {
+        FicheAlgorithme f = tri.getFiche();
+        MesuresDesordre m = generateur.getMesures();
 
-        panel.setBackground(Color.GRAY);
-        panel.setOpaque(true);
-        panel.add(this.labelAlgo);
+        JLabel titre = new JLabel("Tri du tableau par : " + f.getNomAffiche());
+        titre.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 20));
+        titre.setHorizontalAlignment(SwingConstants.CENTER);
 
-        return panel;
-    }
+        JLabel proprietes = new JLabel(String.format(Locale.FRANCE,
+                "%s  \u2022  meilleur cas %s, moyenne %s, pire cas %s  \u2022  m\u00e9moire %s  \u2022  %s, %s",
+                f.getFamille().getLibelle(), f.getMeilleurCas(), f.getCasMoyen(), f.getPireCas(), f.getMemoire(),
+                f.estStable() ? "stable" : "instable", f.estAdaptatif() ? "adaptatif" : "non adaptatif"));
+        proprietes.setHorizontalAlignment(SwingConstants.CENTER);
 
-    /**
-     * Ajoute les panels et les composants au panel AffichageTri.
-     */
-    private void ajoutPanels() {
-        add(this.haut, BorderLayout.NORTH);
-        add(new JScrollPane(this.centre), BorderLayout.CENTER);
-        add(this.bas, BorderLayout.SOUTH);
+        JLabel tableau = new JLabel(String.format(Locale.FRANCE,
+                "Tableau : n = %d, %d %% de d\u00e9sordre (forme %s, r\u00e9partition %s, graine %d)  \u2022  "
+                        + "inversions %.1f %%, s\u00e9quences %d, Rem %d, Ham %d, d\u00e9placement max %d",
+                generateur.getTaille(), generateur.getDesordre(), generateur.getForme(), generateur.getRepartition(),
+                generateur.getGraine(), 100 * m.getTauxInversions(), m.getDescentes() + 1, m.getRem(), m.getHam(),
+                m.getDeplacementMax()));
+        tableau.setHorizontalAlignment(SwingConstants.CENTER);
+        tableau.setForeground(new Color(0x55, 0x55, 0x55));
+
+        JPanel haut = new JPanel(new GridLayout(3, 1, 0, 2));
+        haut.setBorder(BorderFactory.createEmptyBorder(8, 8, 4, 8));
+        haut.setBackground(AffichageTableau.FOND);
+        haut.add(titre);
+        haut.add(proprietes);
+        haut.add(tableau);
+        return haut;
     }
 }

@@ -1,29 +1,45 @@
 package Execution;
 
-import ComparaisonTri.modele.algosTris.algosTrisTests.*;
-import ComparaisonTri.modele.generateur.generateurTests.*;
+import org.junit.runner.JUnitCore;
+import org.junit.runner.Result;
+import org.junit.runner.notification.Failure;
+
+import ComparaisonTri.modele.algosTris.algosTrisTests.AlgorithmesTriTest;
+import ComparaisonTri.modele.algosTris.algosTrisTests.TableauInstrumenteTest;
+import ComparaisonTri.modele.generateur.generateurTests.GenerateurDesordreTest;
+import ComparaisonTri.modele.generateur.generateurTests.MesuresDesordreTest;
 
 /**
- * Classe principale pour l'exécution des tests sur les algorithmes de tri.
- * Cette classe lance les tests pour chaque algorithme de tri implémenté dans le programme.
- * 
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ * Lance tous les tests JUnit du projet et affiche un bilan.
+ * Le code de retour vaut 0 si tous les tests passent, 1 sinon.
+ *
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class ExecTest {
 
     /**
-     * Méthode principale du programme.
-     * Lance les tests pour chaque algorithme de tri implémenté dans le programme.
-     *
-     * @param args Les arguments d'entrée du programme.
+     * @param args inutilises.
      */
     public static void main(String[] args) {
-        System.out.println("------- Début des tests pour les algorithmes de tri -------");
-        new SortImplTest().test();
-        System.out.println("------- Fin des tests pour les algorithmes de tri -------");
+        Class<?>[] classes = {
+            TableauInstrumenteTest.class,
+            AlgorithmesTriTest.class,
+            MesuresDesordreTest.class,
+            GenerateurDesordreTest.class
+        };
 
-        System.out.println("------- Début des tests pour les générateurs -------");
-        new GenerateurImplTest().test();
-        System.out.println("------- Fin des tests pour les générateurs -------");
+        boolean succes = true;
+        for (Class<?> classe : classes) {
+            Result resultat = JUnitCore.runClasses(classe);
+            System.out.println(String.format("%-26s %3d tests, %d echec(s), %.1f s", classe.getSimpleName(),
+                    resultat.getRunCount(), resultat.getFailureCount(), resultat.getRunTime() / 1000.0));
+            for (Failure echec : resultat.getFailures()) {
+                System.out.println("   ECHEC " + echec.getTestHeader() + " : " + echec.getMessage());
+            }
+            succes &= resultat.wasSuccessful();
+        }
+
+        System.out.println(succes ? "Tous les tests passent." : "Des tests echouent.");
+        System.exit(succes ? 0 : 1);
     }
 }

@@ -1,92 +1,190 @@
 package ComparaisonTri.vue;
 
-import javax.swing.*;
-import java.util.*;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
+import javax.imageio.ImageIO;
+import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
+
+import ComparaisonTri.controleur.VerifParams;
+import ComparaisonTri.modele.algosTris.CatalogueTris;
+import ComparaisonTri.modele.algosTris.Tri;
 import ComparaisonTri.modele.generateur.Generateur;
-import ComparaisonTri.modele.algosTris.*;
-import ComparaisonTri.controleur.*;
+import ComparaisonTri.modele.instrumentation.TableauInstrumente;
+import ComparaisonTri.modele.instrumentation.TraceOperations;
 
 /**
- * Cette classe représente une fenêtre d'interface graphique pour visualiser un algorithme de tri
- * appliqué en temps réel à un tableau généré selon certains paramètres.
- * <p>
- * Pour utiliser cette classe, il est nécessaire de passer les arguments suivants en ligne de commande :
+ * Fenetre de visualisation d'un algorithme de tri applique a un tableau genere.
+ * <p>Usage :</p>
+ * <pre>
+ *   FenetreVisualisation generateur taille desordre repartition algorithme [graine]
+ *                        [--capture image.png fraction] [--film dossier nombreImages]
+ * </pre>
  * <ul>
- *     <li>type de générateur : le nom du générateur à utiliser pour créer le tableau</li>
- *     <li>taille du tableau : la taille du tableau à générer</li>
- *     <li>pourcentage de désordre : le pourcentage de désordre à appliquer au tableau</li>
- *     <li>repartition du désordre : la répartition du désordre dans le tableau (debut, milieu ou fin)</li>
- *     <li>type d'algorithme : le nom de l'algorithme de tri à appliquer sur le tableau</li>
+ *   <li>sans option : ouvre la fenetre interactive ;</li>
+ *   <li>{@code --capture} : enregistre une image du tri a une fraction (0 a 1) de son deroulement,
+ *       sans ouvrir de fenetre (utilisable sans ecran) ;</li>
+ *   <li>{@code --film} : enregistre une suite d'images (a assembler par exemple avec ffmpeg).</li>
  * </ul>
+ * <p>
+ * L'algorithme est execute une seule fois sur un {@link TableauInstrumente} qui enregistre chaque
+ * operation ; la fenetre rejoue ensuite cette trace. Une taille de quelques centaines d'elements
+ * donne la visualisation la plus lisible.
  * </p>
- * 
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ *
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class FenetreVisualisation {
 
+    /** Au-dela de cette taille, la visualisation est peu lisible (et la trace peut etre tronquee). */
+    public static final int TAILLE_CONSEILLEE = 2000;
+
     /**
-     * Méthode principale pour lancer la fenêtre d'interface graphique.
+     * Methode principale pour lancer la fenetre d'interface graphique.
      *
      * @param args Les arguments de la ligne de commande.
      */
     public static void main(String[] args) {
-      String [] paramsGenerateur = {
-        args[0].toLowerCase(), args[1], args[2], args[3].toLowerCase()
-      };
-      String typeAlgorithme = args[4].toLowerCase();
+        List<String> positionnels = new ArrayList<>();
+        String fichierCapture = null;
+        double fraction = 0.5;
+        String dossierFilm = null;
+        int nombreImages = 0;
 
-      if (!VerifParams.parametresValides(paramsGenerateur)) {
-        System.err.println("Nombre de paramètres invalide.");
-        return;
-      }
+        for (int i = 0; i < args.length; i++) {
+            if (args[i].equals("--capture") && i + 2 < args.length) {
+                fichierCapture = args[++i];
+                fraction = Double.parseDouble(args[++i]);
+            } else if (args[i].equals("--film") && i + 2 < args.length) {
+                dossierFilm = args[++i];
+                nombreImages = Integer.parseInt(args[++i]);
+            } else {
+                positionnels.add(args[i]);
+            }
+        }
 
-      Generateur generateurSelectionne = VerifParams.creerGenerateur(paramsGenerateur);
-      Tri triSelectionne = creerTri(typeAlgorithme);
+        if (positionnels.size() < 5) {
+            System.err.println("Usage : generateur taille desordre repartition algorithme [graine] "
+                    + "[--capture image.png fraction] [--film dossier nombreImages]");
+            System.exit(1);
+        }
 
-      afficherInterfaceGraphique(generateurSelectionne, triSelectionne);
+        List<String> parametres = new ArrayList<>(positionnels.subList(0, 4));
+        if (positionnels.size() > 5) {
+            parametres.add(positionnels.get(5));
+        }
+
+        final Generateur generateur;
+        final Tri tri;
+        try {
+            generateur = VerifParams.creerGenerateur(parametres.toArray(new String[0]));
+            tri = CatalogueTris.creer(positionnels.get(4));
+        } catch (IllegalArgumentException e) {
+            System.err.println("Erreur : " + e.getMessage());
+            System.exit(1);
+            return;
+        }
+
+        if (generateur.getTaille() > TAILLE_CONSEILLEE) {
+            System.err.println("Attention : au-dela de " + TAILLE_CONSEILLEE
+                    + " elements, la visualisation est peu lisible et la trace peut etre tronquee.");
+        }
+
+        final LecteurTrace lecteur = enregistrer(generateur, tri);
+
+        try {
+            if (fichierCapture != null) {
+                lecteur.allerA((int) Math.round(fraction * lecteur.nombreEtapes()));
+                ImageIO.write(image(lecteur, titre(tri, generateur), 1280, 560), "png", new File(fichierCapture));
+                System.out.println("Image enregistree : " + fichierCapture);
+                return;
+            }
+            if (dossierFilm != null) {
+                filmer(lecteur, titre(tri, generateur), new File(dossierFilm), nombreImages);
+                return;
+            }
+        } catch (IOException e) {
+            System.err.println("Erreur d'ecriture : " + e.getMessage());
+            System.exit(1);
+        }
+
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                afficherInterfaceGraphique(lecteur, tri, generateur);
+            }
+        });
     }
 
     /**
-     * Crée une instance de l'algorithme de tri spécifié.
+     * Execute le tri en enregistrant chaque operation.
      *
-     * @param typeAlgorithme Le nom de l'algorithme de tri.
-     * @return Une instance de l'algorithme de tri correspondant au nom spécifié.
+     * @param generateur le generateur du tableau.
+     * @param tri        l'algorithme.
+     * @return le lecteur pret a rejouer le tri.
      */
-    private static Tri creerTri(String typeAlgorithme) {
-        Map<String, Tri> tris = new HashMap<>();
-        tris.put("pigeonholesort", new PigeonholeSort());
-        tris.put("quicksort", new Quicksort());
-        tris.put("introsort", new Introsort());
-        tris.put("triapeigne", new TriAPeigne());
-        tris.put("tripairimpair", new TriPairImpair());
-        tris.put("triparinsertion", new TriParInsertion());
-        tris.put("timsort", new TimSort());
-        tris.put("trideshell", new TriDeShell());
-        tris.put("trifusion", new TriFusion());
-        tris.put("triabulles", new TriABulles());
-        tris.put("tricocktail", new TriCocktail());
-        tris.put("tripartas", new TriParTas());
-        tris.put("smoothsort", new SmoothSort());
-        tris.put("triparselection", new TriParSelection());
+    public static LecteurTrace enregistrer(Generateur generateur, Tri tri) {
+        int[] initial = generateur.getTableau();
+        TableauInstrumente tableau = new TableauInstrumente(initial);
+        TraceOperations trace = new TraceOperations();
+        tableau.setObservateur(trace);
+        tri.trier(tableau);
+        return new LecteurTrace(initial, trace);
+    }
 
-        return tris.getOrDefault(typeAlgorithme, null);
+    private static String titre(Tri tri, Generateur g) {
+        return String.format(Locale.FRANCE, "%s  \u2013  n = %d, %d %% (%s, %s)", tri.getFiche().getNomAffiche(),
+                g.getTaille(), g.getDesordre(), g.getForme(), g.getRepartition());
+    }
+
+    /** Dessine l'etat courant du lecteur dans une image (sans fenetre). */
+    private static BufferedImage image(LecteurTrace lecteur, String titre, int largeur, int hauteur) {
+        AffichageTableau affichage = new AffichageTableau(lecteur);
+        affichage.setTitre(titre);
+        affichage.setSize(largeur, hauteur);
+        int position = lecteur.getPosition();
+        affichage.marquerOperations(Math.max(0, position - 24), position);
+
+        BufferedImage image = new BufferedImage(largeur, hauteur, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = image.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        affichage.paint(g);
+        g.dispose();
+        return image;
+    }
+
+    /** Enregistre nombreImages images regulierement espacees dans le deroulement du tri. */
+    private static void filmer(LecteurTrace lecteur, String titre, File dossier, int nombreImages) throws IOException {
+        if (!dossier.isDirectory() && !dossier.mkdirs()) {
+            throw new IOException("Impossible de creer " + dossier);
+        }
+        int total = lecteur.nombreEtapes();
+        for (int k = 0; k < nombreImages; k++) {
+            int cible = (int) Math.round(total * (double) k / Math.max(1, nombreImages - 1));
+            lecteur.allerA(cible);
+            File fichier = new File(dossier, String.format("image_%04d.png", k));
+            ImageIO.write(image(lecteur, titre, 960, 420), "png", fichier);
+        }
+        System.out.println(nombreImages + " images enregistrees dans " + dossier);
     }
 
     /**
-     * Affiche la fenêtre d'interface graphique avec le tableau et l'algorithme de tri spécifiés.
-     *
-     * @param generateur Le générateur de tableau.
-     * @param tri L'algorithme de tri.
+     * Affiche la fenetre d'interface graphique.
      */
-    private static void afficherInterfaceGraphique(Generateur generateur, Tri tri) {
-        JFrame interface_graphique = new JFrame("Algorithme de tri");
-        AffichageTri panneau = new AffichageTri(generateur.getTab(), tri);
-        interface_graphique.getContentPane().add(panneau);
-
-        interface_graphique.pack();
-        interface_graphique.setExtendedState(JFrame.MAXIMIZED_BOTH);
-        interface_graphique.setVisible(true);
-        interface_graphique.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    private static void afficherInterfaceGraphique(LecteurTrace lecteur, Tri tri, Generateur generateur) {
+        JFrame fenetre = new JFrame("Algorithme de tri : " + tri.getFiche().getNomAffiche());
+        fenetre.getContentPane().add(new AffichageTri(lecteur, tri, generateur));
+        fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        fenetre.pack();
+        fenetre.setLocationRelativeTo(null);
+        fenetre.setExtendedState(JFrame.MAXIMIZED_BOTH);
+        fenetre.setVisible(true);
     }
 }

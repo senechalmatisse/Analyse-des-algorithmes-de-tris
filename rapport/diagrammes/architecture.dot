@@ -1,0 +1,31 @@
+digraph architecture {
+  graph [rankdir=LR, fontname="DejaVu Sans", fontsize=11, nodesep=0.25, ranksep=0.55, bgcolor="white", pad=0.2];
+  node  [shape=box, style="rounded,filled", fillcolor="#f4f7fb", color="#9db3cf", fontname="DejaVu Sans", fontsize=10, margin="0.12,0.06"];
+  edge  [color="#7a8797", arrowsize=0.7, fontname="DejaVu Sans", fontsize=8.5, fontcolor="#555555"];
+
+  subgraph cluster_exec { label="Execution (points d'entree)"; color="#c9d3df"; fontcolor="#333333";
+    sans [label="SansInterface.ExecProgramme\nAvecInterface.ExecProgramme"];
+    exp  [label="Experimentation.ExecProgramme\n(campagne)"];
+    cat  [label="Catalogue\nExecTest (JUnit)"];
+  }
+  subgraph cluster_ctrl { label="controleur"; color="#c9d3df"; fontcolor="#333333";
+    verif [label="VerifParams"];
+  }
+  subgraph cluster_modele { label="modele"; color="#c9d3df"; fontcolor="#333333";
+    gen   [label="generateur\nGenerateurDesordre, MesuresDesordre"];
+    banc  [label="donnees\nBancDEssai, ResultatMesure"];
+    algos [label="algosTris\nCatalogueTris, Tri, 20 algorithmes"];
+    instr [label="instrumentation\nTableauInstrumente, Compteurs,\nObservateur, TraceOperations", fillcolor="#e3eefb", color="#257de0"];
+  }
+  subgraph cluster_vue { label="vue"; color="#c9d3df"; fontcolor="#333333";
+    swing [label="Java / Swing\nFenetreVisualisation, LecteurTrace,\nAffichageTableau, BoutonGUI, SonTri"];
+    py    [label="Python\nFenetrePrincipale, FenetreResultats,\nComparaisonAlgorithmes, EcartType,\nExperimentation, AnalyseExperimentale"];
+  }
+  json [label="resultats*.json", shape=note, fillcolor="#ffffff"];
+  csv  [label="campagne.csv", shape=note, fillcolor="#ffffff"];
+
+  sans -> verif; exp -> gen; verif -> gen; sans -> banc; exp -> banc; banc -> algos; algos -> instr;
+  cat -> algos; sans -> json [label="ecrit"]; exp -> csv [label="ecrit"];
+  swing -> algos; swing -> instr [label="trace"]; py -> json [label="lit"]; py -> csv [label="lit"];
+  py -> sans [label="lance", style=dashed]; py -> swing [label="lance", style=dashed];
+}

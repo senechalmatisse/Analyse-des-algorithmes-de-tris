@@ -1,107 +1,86 @@
 package ComparaisonTri.modele.algosTris;
 
-import java.util.*;
+import java.util.Arrays;
+
+import ComparaisonTri.modele.instrumentation.TableauInstrumente;
 
 /**
- * Classe implémentant l'algorithme Quicksort.
- * <i>Le tri rapide utilise une stratégie de partitionnement pour diviser le tableau en sous-tableaux,
- * puis trie récursivement ces sous-tableaux.</i>
+ * Tri rapide (quicksort), version "naive" : partition de Lomuto avec le dernier element pour pivot.
+ * <i>On place le pivot a sa position finale en rangeant a sa gauche les elements plus petits et a sa
+ * droite les plus grands, puis on trie les deux parties.</i>
+ * <p>
+ * Cette version est conservee volontairement : sur un tableau deja (presque) trie, le pivot est
+ * toujours le maximum, les partitions sont completement desequilibrees et le cout devient
+ * quadratique. C'est l'exemple type d'algorithme dont l'efficacite se <b>degrade</b> quand le
+ * desordre diminue. Voir {@link QuicksortMedianeDe3} et {@link Introsort} pour les remedes.
+ * Une pile explicite evite tout debordement de la pile d'appels.
+ * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class Quicksort extends TriImplementation {
 
-    @Override
-    public String getNomAlgo() {
-        return "Quicksort";
+    public Quicksort() {
+        super(FicheAlgorithme.de("Quicksort (pivot = dernier)", Famille.PARTITION)
+                .stable(false).adaptatif(false)
+                .complexites("O(n log n)", "O(n log n)", "O(n^2) (tableau trie !)")
+                .memoire("O(log n) a O(n)")
+                .description("Partition de Lomuto, pivot = dernier element : quadratique sur un tableau trie."));
     }
 
     @Override
-    public List<Integer> trier(List<Integer> tableau) {
-        List<Integer> tableauCopie = new ArrayList<>(tableau);
+    protected void executer(TableauInstrumente t) {
+        // Pile explicite des sous-tableaux [debut, fin] restant a trier
+        int[] pile = new int[64];
+        int sommet = 0;
+        pile[sommet++] = 0;
+        pile[sommet++] = t.taille() - 1;
 
-        if (isListeChaqueInstantCreated()) {
-            resetState(tableauCopie);
-        }
+        while (sommet > 0) {
+            int fin = pile[--sommet];
+            int debut = pile[--sommet];
 
-        quicksort(tableauCopie);
-
-        return tableauCopie;
-    }
-
-    /**
-     * Trie le tableau en utilisant l'algorithme Quicksort.
-     *
-     * @param tableau Le tableau à trier.
-     */
-    private void quicksort(List<Integer> tableau) {
-        // Création de deux piles pour stocker les indices de début et de fin des sous-tableaux
-        Stack<Integer> pileDebuts = new Stack<>();
-        Stack<Integer> pileFins = new Stack<>();
-
-        // Initialisation de la pile avec les indices de début et de fin du tableau principal
-        pileDebuts.push(0);
-        pileFins.push(tableau.size()-1);
-
-        while (!pileDebuts.isEmpty()) {
-            // Récupération des indices de début et de fin du sous-tableau actuel
-            int debut = pileDebuts.pop();
-            int fin = pileFins.pop();
-
-            // Vérification des indices pour déterminer s'il y a encore des éléments à trier
             if (debut < fin) {
-                // Partitionnement du sous-tableau et récupération de l'indice du pivot
-                int pivotIndex = partitionner(tableau, debut, fin);
+                int indicePivot = partitionner(t, debut, fin);
 
-                // Ajout des sous-tableaux de gauche et de droite dans les piles pour les trier
-                if (pivotIndex-1 > debut) {
-                    pileDebuts.push(debut);
-                    pileFins.push(pivotIndex-1);
+                if (sommet + 4 > pile.length) {
+                    pile = Arrays.copyOf(pile, pile.length * 2);
                 }
-
-                if (pivotIndex+1 < fin) {
-                    pileDebuts.push(pivotIndex+1);
-                    pileFins.push(fin);
+                if (indicePivot - 1 > debut) {
+                    pile[sommet++] = debut;
+                    pile[sommet++] = indicePivot - 1;
+                }
+                if (indicePivot + 1 < fin) {
+                    pile[sommet++] = indicePivot + 1;
+                    pile[sommet++] = fin;
                 }
             }
         }
     }
 
     /**
-     * Partitionne la sous-liste spécifiée du tableau autour d'un pivot.
+     * Partition de Lomuto autour du dernier element.
      *
-     * @param tableau Le tableau d'entiers à partitionner.
-     * @param debut   L'indice de début de la sous-liste à partitionner.
-     * @param fin     L'indice de fin de la sous-liste à partitionner.
-     * @return L'indice du pivot après partitionnement.
+     * @return l'indice final du pivot.
      */
-    private int partitionner(List<Integer> tableau, int debut, int fin) {
-        // Sélection du dernier élément comme pivot
-        int pivot = tableau.get(fin);
-        // Initialisation de l'indice du pivot
-        int i = debut-1;
+    private static int partitionner(TableauInstrumente t, int debut, int fin) {
+        int pivot = t.lire(fin);
+        int i = debut - 1;
 
-        // Parcours du sous-tableau
-        for (int j=debut; j < fin; j++) {
-            incrementerComparaisons();
-
-            // Si l'élément actuel est inférieur ou égal au pivot, on l'échange avec l'élément à l'indice i+1
-            if (tableau.get(j) <= pivot) {
+        for (int j = debut; j < fin; j++) {
+            // t[j] <= pivot ?
+            if (t.comparerAvec(j, pivot) <= 0) {
                 i++;
-
                 if (i != j) {
-                    echanger(tableau, i, j);
+                    t.echanger(i, j);
                 }
             }
         }
 
-        // Échange du pivot avec l'élément à l'indice i+1
-        if (i+1 != fin) {
-            echanger(tableau, i+1, fin);
+        if (i + 1 != fin) {
+            t.echanger(i + 1, fin);
         }
-
-        // Retourne l'indice du pivot après partitionnement
-        return i+1;
+        return i + 1;
     }
 }

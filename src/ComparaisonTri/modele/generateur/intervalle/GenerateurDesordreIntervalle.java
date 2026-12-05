@@ -1,43 +1,35 @@
 package ComparaisonTri.modele.generateur.intervalle;
 
-import java.util.*;
-
+import ComparaisonTri.modele.generateur.FormeDesordre;
 import ComparaisonTri.modele.generateur.GenerateurImpl;
+import ComparaisonTri.modele.generateur.RepartitionDesordre;
 
 /**
- * Cette classe abstraite permet de calculer les bornes d'un intervalle.
- * Toute ses sous-classes n'auront qu'un seul intervalle de désordre.
+ * Generateurs dont le desordre est concentre dans un seul intervalle contigu,
+ * situe au debut, au milieu ou a la fin du tableau.
  *
  * @see GenerateurImpl
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public abstract class GenerateurDesordreIntervalle extends GenerateurImpl {
 
-    public GenerateurDesordreIntervalle(int tailleTab, int desordre, String repartition) {
-        super(tailleTab, desordre, repartition);
+    /**
+     * @param tailleTab   la taille du tableau.
+     * @param desordre    le pourcentage d'elements deplaces.
+     * @param repartition "debut", "milieu" ou "fin".
+     * @param forme       la forme du desordre.
+     * @param graine      la graine du generateur pseudo-aleatoire.
+     */
+    public GenerateurDesordreIntervalle(int tailleTab, int desordre, String repartition, FormeDesordre forme, long graine) {
+        super(tailleTab, desordre, verifierRepartition(repartition), forme, graine, 1);
     }
 
-    @Override
-    protected List<Integer> calculDesordre() {
-        int debutDesordre, finDesordre;
-
-        switch (REPARTITION) {
-            case "debut":
-                debutDesordre = 0;
-                finDesordre = NB_ELEMENTS_A_DESORDONNER - 1;
-                break;
-            case "milieu":
-                debutDesordre = (TAILLE - NB_ELEMENTS_A_DESORDONNER) / 2;
-                finDesordre = debutDesordre + NB_ELEMENTS_A_DESORDONNER - 1;
-                break;
-            case "fin":
-                debutDesordre = TAILLE - NB_ELEMENTS_A_DESORDONNER;
-                finDesordre = TAILLE - 1;
-                break;
-            default:
-                throw new IllegalArgumentException("Repartition invalide : " + REPARTITION);
+    private static RepartitionDesordre verifierRepartition(String repartition) {
+        RepartitionDesordre r = RepartitionDesordre.depuis(repartition);
+        if (!r.estUnIntervalle()) {
+            throw new IllegalArgumentException("Repartition invalide pour un seul intervalle : " + repartition
+                    + " (debut, milieu ou fin)");
         }
-
-        return new ArrayList<Integer>(Arrays.asList(debutDesordre, finDesordre));
+        return r;
     }
 }

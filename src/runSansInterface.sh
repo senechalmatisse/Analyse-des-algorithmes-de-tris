@@ -1,85 +1,131 @@
 #!/bin/bash
+#
+# $Author$
+#
+# $RCSfile$
+#
+# $Date$
+#
+# $Revision$
+#
+# FONCTION : Comparaison de tous les algorithmes de tri en ligne de commande,
+#            puis visualisation d'un tri, histogramme ou dispersion des mesures
+#
+# PARAMETRES : Ce programme prend en parametre
+#              1: le generateur (forme du desordre : mel, dec, alt, loc, ext,
+#                 ou un nom historique comme desordreintervallemel)
+#              2: la taille du tableau
+#              3: le pourcentage de desordre (0 a 100)
+#              4: la repartition du desordre (debut, milieu, fin, zones, uniforme)
+# (facultatif) 5: la graine du generateur pseudo-aleatoire
+# (facultatif) 6: le nombre de zones (repartition zones)
+#
 
-# Chemin vers le dossier contenant les fichiers .class
-CLASS_PATH=../build
+V_Vc_Class_Path="../build"
+V_Vc_Json_Simple_Path="../lib/json-simple-1.1.1.jar"
+V_Vc_Fichier_Moyennes="ComparaisonTri/modele/donnees/resultatsMoyensTris.json"
+V_Vc_Fichier_Resultats="ComparaisonTri/modele/donnees/resultatsTris.json"
 
-# Chemin vers la bibliothèque json-simple
-JSON_SIMPLE_PATH=../lib/json-simple-1.1.1.jar
+case "$(uname -s)" in
+  MINGW*|CYGWIN*|MSYS*) V_Vc_Separateur=";" ;;
+  *) V_Vc_Separateur=":" ;;
+esac
+V_Vc_Classpath="${V_Vc_Class_Path}${V_Vc_Separateur}${V_Vc_Json_Simple_Path}"
 
-# Vérification du nombre d'arguments
-if [ "$#" -ne 4 ]; then
-    printf "Erreur : 4 arguments sont nécessaires.\n" >&2
-    exit 1
+#
+# Verifie qu'une valeur est un entier positif
+#   1: la valeur a verifier
+#   2: le nom du parametre (pour le message d'erreur)
+#
+verifier_entier() {
+  local P_E_Vc_Valeur="${1}"
+  local P_E_Vc_Nom="${2}"
+
+  case "${P_E_Vc_Valeur}" in
+    ''|*[!0-9]*)
+      echo "Erreur : le parametre ${P_E_Vc_Nom} doit etre un entier positif (recu : ${P_E_Vc_Valeur})." >&2
+      exit 1
+      ;;
+  esac
+}
+
+# Verification du nombre d'arguments
+if [ "$#" -lt "4" ] || [ "$#" -gt "6" ]; then
+  echo "Erreur : 4 a 6 arguments sont necessaires." >&2
+  echo "Usage : $0 generateur taille desordre repartition [graine] [nombreZones]" >&2
+  echo "Exemple : $0 mel 1000 30 uniforme 42" >&2
+  exit 1
 fi
 
-# Vérification du deuxième et troisième argument
-if ! [[ $2 =~ ^[[:digit:]]+$ ]] || ! [[ $3 =~ ^[[:digit:]]+$ ]]; then
-    printf "Erreur : Le deuxième et le troisième argument doivent être des nombres positifs.\n" >&2
-    exit 1
+V_Vc_Generateur="${1}"
+V_Vc_Taille="${2}"
+V_Vc_Desordre="${3}"
+V_Vc_Repartition="${4}"
+V_Vc_Graine="${5}"
+
+verifier_entier "${V_Vc_Taille}" "taille"
+verifier_entier "${V_Vc_Desordre}" "desordre"
+if [ -n "${V_Vc_Graine}" ]; then
+  verifier_entier "${V_Vc_Graine}" "graine"
+else
+  # Graine fixee ici pour que la visualisation utilise exactement les memes tableaux
+  V_Vc_Graine="$(date +%s)"
+fi
+if [ "${V_Vc_Desordre}" -gt "100" ]; then
+  echo "Erreur : le desordre est un pourcentage (0 a 100)." >&2
+  exit 1
 fi
 
-# Vérification du dernier argument
-if ! [[ $4 =~ ^[[:alpha:]]+$ ]]; then
-    printf "Erreur : Le dernier argument doit être une chaîne de caractères.\n" >&2
-    exit 1
+if [ ! -d "${V_Vc_Class_Path}/Execution" ]; then
+  ./compil.sh || exit 1
 fi
 
 # Affichage du menu pour choisir une option
-printf "Choisissez une option (1, 2 ou 3) :\n1. Afficher le tri\n2. Comparaison entre les algorithmes\n3. Afficher l'écart-type\n"
-read -p "Votre choix : " option
+printf "Choisissez une option (1, 2 ou 3) :\n1. Visualiser un tri\n2. Comparer les algorithmes (histogramme)\n3. Dispersion des mesures (ecart-type)\n"
+read -r -p "Votre choix : " V_Vc_Option
 
-# Exécution du programme Java avec les arguments
-java -cp "$CLASS_PATH":"$JSON_SIMPLE_PATH" Execution.SansInterface.ExecProgramme "$@"
-
-# Vérification de l'exécution du programme Java
-if [ $? -ne 0 ]; then
-    printf "Erreur lors de l'exécution du programme Java.\n" >&2
-    exit 1
+# Execution de la comparaison de tous les algorithmes
+java -cp "${V_Vc_Classpath}" Execution.SansInterface.ExecProgramme "${V_Vc_Generateur}" "${V_Vc_Taille}" \
+  "${V_Vc_Desordre}" "${V_Vc_Repartition}" "${V_Vc_Graine}" ${6:+"${6}"}
+V_N_Code_Retour=$?
+if [ "${V_N_Code_Retour}" -ne "0" ]; then
+  echo "Erreur lors de l'execution du programme Java." >&2
+  exit 1
 fi
 
-# Noms d'algorithme valides
-algorithmes_valides=("PigeonholeSort" "Quicksort" "Introsort" "TriAPeigne" "TriPairImpair" "TriParInsertion" "TimSort" "TriDeShell" "TriFusion" "TriABulles" "TriCocktail" "TriParTas" "SmoothSort" "TriParSelection")
+case "${V_Vc_Option}" in
+  1)
+    # Liste a jour des algorithmes, fournie par le programme Java
+    V_Vc_Algorithmes="$(java -cp "${V_Vc_Classpath}" Execution.Catalogue --noms 2> /dev/null | tr '\n' ' ')"
+    while true; do
+      printf "\nAlgorithmes disponibles :\n%s\n\n" "${V_Vc_Algorithmes}"
+      read -r -p "Entrez le nom de l'algorithme a observer : " V_Vc_Nom_Algo
 
-# Vérification de l'option choisie
-case $option in
-    1)
-        # Affiche la visualisation tri en temps réel
+      # Comparaison sans tenir compte de la casse ni des espaces
+      V_Vc_Nom_Saisi="$(echo "${V_Vc_Nom_Algo}" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
+      V_Vc_Liste_Minuscules="$(echo " ${V_Vc_Algorithmes} " | tr '[:upper:]' '[:lower:]')"
+      case "${V_Vc_Liste_Minuscules}" in
+        *" ${V_Vc_Nom_Saisi} "*)
+          if [ -n "${V_Vc_Nom_Saisi}" ]; then
+            break
+          fi
+          ;;
+      esac
+      echo "Nom d'algorithme invalide."
+    done
 
-        # Demande à l'utilisateur de saisir le nom de l'algorithme à observer
-        while true; do
-            echo -e "\nVoici le nom des algorithmes possibles à observer :\n${algorithmes_valides[@]}\n"
-            read -p "Entrez le nom de l'algorithme à observer : " nom_algo
-
-            # Supprimer les espaces et les accents du nom d'algorithme
-            nom_algo_formate=$(echo "$nom_algo" | iconv -f utf-8 -t ascii//TRANSLIT | tr -d '[:space:]')
-            nom_algo_minuscule=$(echo "$nom_algo_formate" | tr '[:upper:]' '[:lower:]')
-
-            # Vérifie que le nom rentré correspond bien à ceux disponibles
-            if [[ " ${algorithmes_valides[@],,} " =~ " $nom_algo_minuscule " ]]; then
-                break
-            else
-                printf "Nom d'algorithme invalide.\n"
-            fi
-
-        done
-
-        # Récupère les arguments et ajoute le nom de l'algorithme à la liste des arguments
-        args="${@:1} $nom_algo_minuscule"
-
-        java -cp "$CLASS_PATH":"$JSON_SIMPLE_PATH" ComparaisonTri.vue.FenetreVisualisation $args
-        ;;
-    2)
-        # Affiche l'histogramme de la comparaison entre tous les algorithmes pour une mesure choisie
-
-        python3 -m ComparaisonTri.vue.ComparaisonAlgorithmes ComparaisonTri/modele/donnees/resultatsMoyensTris.json
-        ;;
-    3)
-        # Affiche l'écart-type pour tous les algorithmes pour une mesure choisie
-
-        python3 -m ComparaisonTri.vue.EcartType ComparaisonTri/modele/donnees/resultatsTris.json
-        ;;
-    *)
-        printf "Option invalide. Veuillez choisir 1, 2 ou 3.\n" >&2
-        exit 1
-        ;;
+    java -cp "${V_Vc_Classpath}" ComparaisonTri.vue.FenetreVisualisation "${V_Vc_Generateur}" "${V_Vc_Taille}" \
+      "${V_Vc_Desordre}" "${V_Vc_Repartition}" "${V_Vc_Nom_Saisi}" "${V_Vc_Graine}"
+    ;;
+  2)
+    python3 -m ComparaisonTri.vue.ComparaisonAlgorithmes "${V_Vc_Fichier_Moyennes}"
+    ;;
+  3)
+    python3 -m ComparaisonTri.vue.EcartType "${V_Vc_Fichier_Resultats}"
+    ;;
+  *)
+    echo "Option invalide. Veuillez choisir 1, 2 ou 3." >&2
+    exit 1
+    ;;
 esac
+exit 0

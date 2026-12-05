@@ -1,191 +1,176 @@
 package ComparaisonTri.modele.algosTris;
 
-import java.util.*;
+import ComparaisonTri.modele.instrumentation.TableauInstrumente;
 
 /**
- * Classe représentant l'algorithme de tri SmoothSort.
- * <i>C'est un algorithme de tri basé sur l'idée de tas Leonardo,
- * une structure de données arborescente définie par des nombres Leonardo.
- * L'objectif est de trier un tableau en utilisant une approche hybride combinant
- * la construction d'un tas Leonardo et des opérations de tri par insertion.</i>
+ * Smoothsort (E. W. Dijkstra, 1981).
+ * <i>Variante du tri par tas qui utilise une "foret" de tas de Leonardo (tailles L(k) = 1, 1, 3,
+ * 5, 9, 15, 25, ... avec L(k) = L(k-1) + L(k-2) + 1) au lieu d'un unique tas binaire. Sur un
+ * tableau deja trie, les racines sont deja dans le bon ordre et le tri devient lineaire, tout en
+ * gardant un pire cas en O(n log n) et une memoire O(1).</i>
+ * <p>
+ * Remarque : la version precedente du projet ne construisait pas de tas de Leonardo ; elle
+ * finissait par un tri par insertion qui faisait tout le travail (O(n^2)). Cette version suit
+ * l'implementation classique ou la concatenation des tas est codee par un mot binaire (p, pshift).
+ * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class SmoothSort extends TriImplementation {
 
-    @Override
-    public String getNomAlgo() {
-        return "SmoothSort";
+    /** Nombres de Leonardo representables sur 31 bits. */
+    private static final int[] LEONARDO = {
+        1, 1, 3, 5, 9, 15, 25, 41, 67, 109, 177, 287, 465, 753, 1219, 1973, 3193, 5167, 8361,
+        13529, 21891, 35421, 57313, 92735, 150049, 242785, 392835, 635621, 1028457, 1664079,
+        2692537, 4356617, 7049155, 11405773, 18454929, 29860703, 48315633, 78176337, 126491971,
+        204668309, 331160281, 535828591, 866988873
+    };
+
+    public SmoothSort() {
+        super(FicheAlgorithme.de("Smoothsort", Famille.SELECTION)
+                .stable(false).adaptatif(true)
+                .complexites("O(n)", "O(n log n)", "O(n log n)")
+                .description("Tri par tas sur une foret de tas de Leonardo : lineaire si le tableau est deja trie."));
     }
 
     @Override
-    public List<Integer> trier(List<Integer> tableau) {
-        List<Integer> tableauCopie = new ArrayList<>(tableau);
-
-        if (isListeChaqueInstantCreated()){
-            resetState(tableauCopie);
-        }
-
-        if(tableauCopie.size() > 1) {
-            smoothSort(tableauCopie);
-        }
-
-        return tableauCopie;
+    protected void executer(TableauInstrumente t) {
+        trier(t, 0, t.taille() - 1);
     }
 
     /**
-     * Ajuste un tas dans un tableau d'entiers entre les indices donnés.
-     *
-     * @param tableau Le tableau d'entiers.
-     * @param debut   L'indice de début du tas.
-     * @param fin     L'indice de fin du tas.
+     * Trie la tranche [lo, hi] (bornes incluses).
      */
-    private void ajusterTas(List<Integer> tableau, int debut, int fin) {
-        int indexParent = debut;
-        int indexGauche = 0;
-        int indexDroit = 0;
+    private static void trier(TableauInstrumente m, int lo, int hi) {
+        int tete = lo;
+        // p (decale de pshift) code les tailles des tas de la foret : bit k = tas de taille L(k)
+        int p = 1;
+        int pshift = 1;
 
-        calculerIndices(debut, fin, indexParent, indexGauche, indexDroit);
-        descendreElement(tableau, fin, indexParent, indexGauche, indexDroit);
-    }
-
-    /**
-     * Calcule les indices nécessaires pour ajuster un tas.
-     *
-     * @param debut       L'indice de début.
-     * @param fin         L'indice de fin.
-     * @param indexParent L'indice du parent.
-     * @param indexGauche L'indice du fils gauche.
-     * @param indexDroit  L'indice du fils droit.
-     */
-    private void calculerIndices(int debut, int fin, int indexParent, int indexGauche, int indexDroit) {
-        while (indexDroit < fin - debut + 1) {
-            incrementerComparaisons();
-
-            // Utilisation d'un test bit à bit pour calculer les indices en fonction de l'indice du parent
-            if ((indexDroit & 0xAAAAAAAA) != 0) {
-                // Si l'indice du fils droit est pair, on ajuste l'indice du fils gauche et du parent
-                indexGauche += indexParent;
-                indexParent >>= 1;
+        // Phase 1 : construction de la foret de tas de Leonardo de gauche a droite
+        while (tete < hi) {
+            if ((p & 3) == 3) {
+                // Les deux derniers tas ont des ordres consecutifs : on les fusionne avec l'element
+                tamiser(m, pshift, tete);
+                p >>>= 2;
+                pshift += 2;
             } else {
-                // Sinon, on ajuste l'indice du parent et du fils gauche
-                indexParent += indexGauche;
-                indexGauche >>= 1;
-            }
-
-            indexDroit += 1;
-        }
-    }
-
-    /**
-     * Descend un élément dans le tas pour maintenir la propriété du tas.
-     *
-     * @param tableau     Le tableau d'entiers.
-     * @param fin         L'indice de fin.
-     * @param indexParent L'indice du parent.
-     * @param indexGauche L'indice du fils gauche.
-     * @param indexDroit  L'indice du fils droit.
-     */
-    private void descendreElement(List<Integer> tableau, int fin, int indexParent, int indexGauche, int indexDroit) {
-        while (indexParent > 0) {
-            incrementerComparaisons();
-
-            // Décalage de l'indice du fils gauche
-            indexGauche >>= 1;
-            indexDroit = indexParent + indexGauche;
-
-            // Tant que l'indice du fils droit est inférieur à la fin du sous-tableau
-            while (indexDroit < fin) {
-                incrementerComparaisons();
-
-                // Si la valeur du fils droit est supérieure à la valeur du fils gauche
-                if (tableau.get(indexDroit) > tableau.get(indexDroit - indexParent)) {
-                    break; // On arrête la boucle
+                // Nouvel arbre de taille 1
+                if (LEONARDO[pshift - 1] >= hi - tete) {
+                    // Ce tas a sa taille definitive : il faut ordonner les racines
+                    ruisseler(m, p, pshift, tete, false);
+                } else {
+                    // Ce tas sera fusionne plus tard : il suffit qu'il soit un tas
+                    tamiser(m, pshift, tete);
                 }
 
-                // Échange des éléments du tas
-                echanger(tableau, indexDroit, indexDroit - indexParent);
-                indexDroit += indexParent;
+                if (pshift == 1) {
+                    p <<= 1;
+                    pshift--;
+                } else {
+                    p <<= (pshift - 1);
+                    pshift = 1;
+                }
             }
-
-            indexParent = indexGauche;
+            p |= 1;
+            tete++;
         }
-    }
 
-    /**
-     * Convertit un tas en un tableau trié.
-     *
-     * @param tableau Le tableau d'entiers.
-     */
-    private void conversionTasVersTableau(List<Integer> tableau) {
-        int longueur = tableau.size()-1;
+        ruisseler(m, p, pshift, tete, false);
 
-        for (int i=0; i < longueur; i++) {
-            int j = i+1;
-
-            while (j > 0 && tableau.get(j) < tableau.get(j-1)) {
-                incrementerComparaisons();
-                echanger(tableau, j, j-1);
-
-                j -= 1;
-            }
-        }
-    }
-
-    /**
-     * Calcule les nombres Leonardo pour un indice donné.
-     *
-     * @param index L'indice pour lequel calculer les nombres Leonardo.
-     * @return La valeur de Leonardo pour l'entier k.
-     */
-    private int leonardo(int index) {
-        incrementerComparaisons();
-
-        return (index < 2 ? 1 : (leonardo(index - 1) + leonardo(index - 2) + 1));
-    }
-
-    /**
-     * Implémente l'algorithme SmoothSort pour trier un tableau d'entiers.
-     *
-     * @param tableau Le tableau d'entiers à trier.
-     */
-    private void smoothSort(List<Integer> tableau) {
-        int dernierIndex = tableau.size()-1;
-        int positionFinale = dernierIndex;
-        int positionCourante = 0;
-
-        // Tant qu'il reste des éléments à trier dans le tableau
-        while (dernierIndex > 0) {
-            incrementerComparaisons();
-
-            // Si la position courante est un multiple de 4
-            if ((positionCourante & 0x03) == 0) {
-                // Ajustement du tas à la position courante
-                ajusterTas(tableau, positionCourante, positionFinale);
-            }
-
-            // Si la longueur de la séquence de Leonardo à la position courante est égale au dernier index
-            if (leonardo(positionCourante) == dernierIndex) {
-                // Augmentation de la position courante
-                positionCourante += 1;
+        // Phase 2 : on retire les racines (maximums) de droite a gauche
+        while (pshift != 1 || p != 1) {
+            if (pshift <= 1) {
+                // Tas de taille 1 : rien a faire
+                int zeros = Integer.numberOfTrailingZeros(p & ~1);
+                p >>>= zeros;
+                pshift += zeros;
             } else {
-                // Sinon, réduction de la position courante et mise à jour de la position finale
-                positionCourante -= 1;
-                positionFinale -= leonardo(positionCourante);
+                // Le tas se separe en deux sous-tas dont il faut reordonner les racines
+                p <<= 2;
+                p ^= 7;
+                pshift -= 2;
 
-                ajusterTas(tableau, positionCourante, positionFinale);
+                ruisseler(m, p >>> 1, pshift + 1, tete - LEONARDO[pshift] - 1, true);
+                ruisseler(m, p, pshift, tete - 1, true);
+            }
+            tete--;
+        }
+    }
 
-                positionFinale = positionCourante - 1;
-                positionCourante += 1;
+    /**
+     * Tamisage classique dans un tas de Leonardo d'ordre pshift dont la racine est en tete.
+     */
+    private static void tamiser(TableauInstrumente m, int pshift, int tete) {
+        int depart = tete;
+        int valeur = m.lire(tete);
+
+        while (pshift > 1) {
+            int droit = tete - 1;
+            int gauche = tete - 1 - LEONARDO[pshift - 2];
+            int valeurGauche = m.lire(gauche);
+            int valeurDroite = m.lire(droit);
+
+            if (m.comparerValeurs(valeur, valeurGauche) >= 0 && m.comparerValeurs(valeur, valeurDroite) >= 0) {
+                break;
             }
 
-           // Échange du premier élément avec le dernier
-            echanger(tableau, 0, dernierIndex);
-            dernierIndex -= 1;
+            if (m.comparerValeurs(valeurGauche, valeurDroite) >= 0) {
+                m.ecrire(tete, valeurGauche);
+                tete = gauche;
+                pshift -= 1;
+            } else {
+                m.ecrire(tete, valeurDroite);
+                tete = droit;
+                pshift -= 2;
+            }
         }
 
-        // Conversion du tas en tableau trié
-        conversionTasVersTableau(tableau);
+        if (tete != depart) {
+            m.ecrire(tete, valeur);
+        }
+    }
+
+    /**
+     * Fait passer la racine du tas courant vers la gauche, de racine en racine ("trinkle"),
+     * jusqu'a ce que les racines de la foret soient croissantes, puis la tamise.
+     */
+    private static void ruisseler(TableauInstrumente m, int p, int pshift, int tete, boolean fiable) {
+        int depart = tete;
+        int valeur = m.lire(tete);
+
+        while (p != 1) {
+            int beauFils = tete - LEONARDO[pshift];
+            int valeurBeauFils = m.lire(beauFils);
+
+            if (m.comparerValeurs(valeurBeauFils, valeur) <= 0) {
+                break;
+            }
+
+            if (!fiable && pshift > 1) {
+                int droit = tete - 1;
+                int gauche = tete - 1 - LEONARDO[pshift - 2];
+                if (m.comparerValeurs(m.lire(droit), valeurBeauFils) >= 0
+                        || m.comparerValeurs(m.lire(gauche), valeurBeauFils) >= 0) {
+                    break;
+                }
+            }
+
+            m.ecrire(tete, valeurBeauFils);
+            tete = beauFils;
+
+            int zeros = Integer.numberOfTrailingZeros(p & ~1);
+            p >>>= zeros;
+            pshift += zeros;
+            fiable = false;
+        }
+
+        if (!fiable) {
+            if (tete != depart) {
+                m.ecrire(tete, valeur);
+            }
+            tamiser(m, pshift, tete);
+        }
     }
 }

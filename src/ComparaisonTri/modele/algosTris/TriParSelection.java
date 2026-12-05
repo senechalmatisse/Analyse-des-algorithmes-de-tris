@@ -1,50 +1,47 @@
 package ComparaisonTri.modele.algosTris;
 
-import java.util.*;
+import ComparaisonTri.modele.instrumentation.TableauInstrumente;
 
 /**
- * Classe implémentant l'algorithme de tri par sélection.
- * <i>Le principe du tri par sélection est d'aller chercher le plus petit élément du vecteur pour le mettre en premier,
- * puis de repartir du second élément et d'aller chercher le plus petit élément du vecteur pour le mettre en second, etc...</i>
+ * Tri par selection.
+ * <i>On cherche le plus petit element du tableau pour le mettre en premier, puis on repart du
+ * second element pour chercher le plus petit des elements restants, etc.</i>
+ * <p>
+ * Il effectue toujours exactement n(n-1)/2 comparaisons, quel que soit l'ordre initial :
+ * il est totalement insensible au desordre en comparaisons, mais fait au plus n-1 echanges.
+ * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriParSelection extends TriImplementation {
 
-    @Override
-    public String getNomAlgo() {
-        return "TriParSelection";
+    public TriParSelection() {
+        super(FicheAlgorithme.de("Tri par s\u00e9lection", Famille.SELECTION)
+                .stable(false).adaptatif(false).quadratique(true)
+                .complexites("O(n^2)", "O(n^2)", "O(n^2)")
+                .description("Place a chaque etape le minimum des elements restants ; au plus n-1 echanges."));
     }
 
     @Override
-    public List<Integer> trier(List<Integer> tableau) {
-        List<Integer> tableauCopie = new ArrayList<>(tableau);
+    protected void executer(TableauInstrumente t) {
+        int n = t.taille();
 
-        if (isListeChaqueInstantCreated()) {
-            resetState(tableauCopie);
-        }
-
-        int taille = tableauCopie.size();
-
-        for (int i=0; i < taille-1; i++) {
+        for (int i = 0; i < n - 1; i++) {
             int indiceMin = i;
+            int valeurMin = t.lire(i);
 
-            for (int j=i+1; j < taille; j++) {
-                if (tableauCopie.get(j) < tableauCopie.get(indiceMin)) {
-                    incrementerComparaisons();
-
+            for (int j = i + 1; j < n; j++) {
+                int valeur = t.lire(j);
+                if (t.comparerValeurs(valeur, valeurMin) < 0) {
                     indiceMin = j;
+                    valeurMin = valeur;
                 }
             }
 
             if (indiceMin != i) {
-                incrementerComparaisons();
-
-                echanger(tableauCopie, i, indiceMin);
+                t.echanger(i, indiceMin);
             }
         }
-
-        return tableauCopie;
     }
 }

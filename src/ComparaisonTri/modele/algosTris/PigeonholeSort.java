@@ -1,76 +1,83 @@
 package ComparaisonTri.modele.algosTris;
 
-import java.util.*;
+import ComparaisonTri.modele.instrumentation.TableauInstrumente;
 
 /**
- * Classe implémentant l'algorithme PigeonholeSort.
- * <i>Le tri PigeonholeSort est un algorithme de tri qui fonctionne sur des listes où le minimum et le maximum sont approximativement les mêmes</i>
+ * Tri par casiers (pigeonhole sort).
+ * <i>On prepare un casier par valeur possible entre le minimum et le maximum, on y range les
+ * elements, puis on vide les casiers dans l'ordre.</i>
+ * <p>
+ * Ce n'est pas un tri par comparaisons : seules les 2(n-1) comparaisons au plus servant a trouver
+ * le minimum et le maximum sont comptees. Son cout O(n + k), ou k est l'etendue des valeurs, ne
+ * depend pas du desordre. Les elements (et non seulement les valeurs) sont deplaces, de facon
+ * stable, via un tableau de sortie.
+ * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
-
 public class PigeonholeSort extends TriImplementation {
 
-    @Override
-    public String getNomAlgo() {
-        return "PigeonholeSort";
+    /** Nombre maximal de casiers (au-dela, la memoire necessaire est deraisonnable). */
+    public static final int CASIERS_MAX = 1 << 24;
+
+    public PigeonholeSort() {
+        super(FicheAlgorithme.de("Tri par casiers", Famille.DISTRIBUTION)
+                .stable(true).enPlace(false).adaptatif(false).comparatif(false)
+                .complexites("O(n + k)", "O(n + k)", "O(n + k)")
+                .memoire("O(n + k)")
+                .description("Un casier par valeur entre min et max ; k = etendue des valeurs."));
     }
 
     @Override
-    public List<Integer> trier(List<Integer> tableau) {
-        List<Integer> tableauCopie = new ArrayList<>(tableau);
+    protected void executer(TableauInstrumente t) {
+        int n = t.taille();
 
-        // Réinitialisation de l'état si nécessaire
-        if (isListeChaqueInstantCreated()) {
-            resetState(tableauCopie);
-        }
-
-        // Recherche des valeurs minimale et maximale dans le tableau
-        int min = tableauCopie.get(0);
-        int max = tableauCopie.get(0);
-        int range, i, j, index;
-
-        for (i=0; i < tableauCopie.size(); i++){
-            if (tableauCopie.get(i) > max) {
-                incrementerComparaisons();
-                max = tableauCopie.get(i);
-            }
-
-            if (tableauCopie.get(i) < min) {
-                incrementerComparaisons();
-                min = tableauCopie.get(i);
+        // 1. Recherche du minimum et du maximum
+        int valeurMin = t.lire(0);
+        int valeurMax = valeurMin;
+        for (int i = 1; i < n; i++) {
+            int v = t.lire(i);
+            if (t.comparerValeurs(v, valeurMin) < 0) {
+                valeurMin = v;
+            } else if (t.comparerValeurs(v, valeurMax) > 0) {
+                valeurMax = v;
             }
         }
 
-        // Calcul de la plage de valeurs dans le tableau
-        range = max-min+1;
-        int[] phole = new int[range];
-        Arrays.fill(phole, 0);
+        int base = t.cle(valeurMin);
+        long etendue = (long) t.cle(valeurMax) - base + 1;
+        if (etendue > CASIERS_MAX) {
+            throw new IllegalArgumentException("Etendue des valeurs trop grande pour le tri par casiers : " + etendue);
+        }
+        int nombreCasiers = (int) etendue;
 
-        // Comptage des occurrences de chaque valeur dans le tableau
-        for(i=0; i < tableauCopie.size(); i++) {
-            phole[tableauCopie.get(i)-min]++;
+        // 2. Comptage du nombre d'elements par casier
+        TableauInstrumente casiers = t.creerAuxiliaire(nombreCasiers);
+        for (int i = 0; i < n; i++) {
+            int c = t.cle(t.lire(i)) - base;
+            casiers.ecrire(c, casiers.lire(c) + 1);
         }
 
-        index = 0;
-
-        // Réorganisation des valeurs dans le tableau dans l'ordre croissant
-        for(j=0; j < range; j++) {
-            while(phole[j] > 0) {
-                incrementerComparaisons();
-                tableauCopie.set(index++,j+min);
-
-                // Réinitialisation de l'état si nécessaire
-                if (isListeChaqueInstantCreated()){
-                    resetState(tableauCopie, index-1);
-                }
-
-                incrementerAssignations();
-                phole[j]--;
-            }
+        // 3. Position de depart de chaque casier dans le resultat (sommes prefixes)
+        int somme = 0;
+        for (int c = 0; c < nombreCasiers; c++) {
+            int nombre = casiers.lire(c);
+            casiers.ecrire(c, somme);
+            somme += nombre;
         }
 
-        return tableauCopie;
+        // 4. Rangement des elements dans l'ordre des casiers (stable)
+        TableauInstrumente sortie = t.creerAuxiliaire(n);
+        for (int i = 0; i < n; i++) {
+            int v = t.lire(i);
+            int c = t.cle(v) - base;
+            int position = casiers.lire(c);
+            sortie.ecrire(position, v);
+            casiers.ecrire(c, position + 1);
+        }
+
+        // 5. Recopie dans le tableau
+        TableauInstrumente.copier(sortie, 0, t, 0, n);
     }
 }

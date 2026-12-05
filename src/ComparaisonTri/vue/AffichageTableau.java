@@ -1,318 +1,206 @@
 package ComparaisonTri.vue;
 
-import java.awt.*;
-import javax.swing.*;
-import java.util.*;
-import java.util.List;
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.text.NumberFormat;
+import java.util.Locale;
 
-import ComparaisonTri.modele.algosTris.*;
+import javax.swing.JPanel;
+
+import ComparaisonTri.modele.instrumentation.Observateur;
 
 /**
- * Cette classe représente un panneau graphique affichant un tableau avec différentes représentations visuelles.
- * Elle est utilisée pour visualiser le processus de tri d'un tableau.
- * 
+ * Panneau qui dessine le tableau en cours de tri sous forme de barres verticales.
+ * <p>Code couleur (inspire de "The Sound of Sorting") :</p>
+ * <ul>
+ *   <li>jaune : elements compares ;</li>
+ *   <li>rouge : elements ecrits ou echanges ;</li>
+ *   <li>bleu clair : elements lus ;</li>
+ *   <li>vert : tableau trie (fin du tri).</li>
+ * </ul>
+ *
  * @see JPanel
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class AffichageTableau extends JPanel {
 
-    /** 
-     * Le tableau original.
-     * Le tableau initial avant le tri.
-     * Le tableau utilisé pour représenter graphiquement le tableau trié.
-     */
-    private List<Integer> tableau, tableauInit, tableauIndex;
+    private static final long serialVersionUID = 1L;
 
-    /** Le tri sélectionné pour visualisation. */
-	private Tri triSelectionne;
+    static final Color FOND = new Color(0xFC, 0xFC, 0xFB);
+    static final Color BARRE = new Color(0x5B, 0x6B, 0x7F);
+    static final Color COMPARAISON = new Color(0xE8, 0xA3, 0x17);
+    static final Color ECRITURE = new Color(0xD6, 0x45, 0x45);
+    static final Color LECTURE = new Color(0x7F, 0xB3, 0xE0);
+    static final Color TRIE = new Color(0x3C, 0x9D, 0x5D);
+    static final Color TEXTE = new Color(0x22, 0x22, 0x22);
+
+    /** Nombre maximal d'operations recentes mises en evidence. */
+    private static final int MARQUES_MAX = 48;
+
+    private final LecteurTrace lecteur;
+
+    /** Titre affiche en haut a droite (captures d'ecran), ou null. */
+    private String titre;
+
+    /** Indices et types des dernieres operations a mettre en evidence. */
+    private final int[] marquesIndice = new int[MARQUES_MAX];
+    private final int[] marquesType = new int[MARQUES_MAX];
+    private int nombreMarques;
 
     /**
-     * L'écart utilisé pour afficher les éléments du tableau.
-     * Le compteur pour suivre l'état actuel du tri.
+     * @param lecteur le lecteur de trace a afficher.
      */
-	private Integer ecart, compteur;
+    public AffichageTableau(LecteurTrace lecteur) {
+        this.lecteur = lecteur;
+        setBackground(FOND);
+        setPreferredSize(new Dimension(1200, 600));
+    }
 
     /**
-     * Constructeur de la classe AffichageTableau.
+     * @param titre titre affiche en haut a droite du panneau (utile pour les captures), ou null.
+     */
+    public void setTitre(String titre) {
+        this.titre = titre;
+        repaint();
+    }
+
+    /** @return le lecteur de trace affiche. */
+    public LecteurTrace getLecteur() {
+        return lecteur;
+    }
+
+    /**
+     * Met en evidence les operations comprises entre deux positions de la trace
+     * (en general, celles rejouees depuis le dernier affichage).
      *
-     * @param tableau        Le tableau à afficher.
-     * @param triSelectionne Le tri sélectionné.
+     * @param debut premiere operation (incluse).
+     * @param fin   derniere operation (exclue).
      */
-    public AffichageTableau(List<Integer> tableau, Tri triSelectionne) {
-        super();
-        this.tableau = tableau;
-        this.tableauInit = tableau;
-        this.triSelectionne = triSelectionne;
-
-	    this.triSelectionne.activateStates();
-        paintTableau();
-        determinerEcart();
-
-	    this.compteur=0;
-    }
-    
-    /**
-     * Obtient le compteur pour suivre l'état actuel du tri.
-     * 
-     * @return Le compteur pour suivre l'état actuel du tri.
-     */
-    public int getCompteur() {
-        return compteur;
-    }
-    
-    /**
-     * Obtient le tri sélectionné.
-     * 
-     * @return Le tri sélectionné.
-     */
-    public Tri getTriSelectionne() {
-        return triSelectionne;
-    }
-    
-    /**
-     * Obtient le tableau affiché.
-     * 
-     * @return Le tableau affiché.
-     */
-    public List<Integer> getTableau() {
-        return tableau;
-    }
-
-    /**
-     * Obtient le tableau initial.
-     * 
-     * @return Le tableau initial.
-     */
-    public List<Integer> getTableauInit() {
-        return tableauInit;
-    }
-
-    /**
-     * Définit le tableau affiché.
-     *
-     * @param tableau Le nouveau tableau à afficher.
-     */
-    public void setTableau(List<Integer> tableau) {
-        this.tableau = tableau;
-    }
-
-    /**
-     * Définit le tableauIndex avec une nouvelle liste d'index.
-     *
-     * @param tableau La nouvelle liste d'index.
-     */
-    public void setTableauIndex(List<Integer> tableau) {
-        this.tableauIndex = tableau;
-    }
-
-    /**
-     * Définit le compteur avec une nouvelle valeur.
-     *
-     * @param nouvelleValeur La nouvelle valeur du compteur.
-     */
-    public void setCompteur(int nouvelleValeur) {
-        this.compteur = nouvelleValeur;
-    }
-
-    /**
-     * Redessine le panneau d'affichage du tableau en mettant à jour les données.
-     */
-	protected void paintTableau() {
-		this.tableauIndex = initialiseListeIndex();
-		this.repaint();
-	}
-
-    /**
-     * Obtient une liste d'index à partir du tableau.
-     *
-     * @return Une liste d'index.
-     */
-    private List<Integer> initialiseListeIndex() {
-        List<Integer> res = new ArrayList<Integer>(tableau);
-        List<Integer> listeIndexMin = new ArrayList<Integer>();
-        Integer minMax = Integer.MIN_VALUE;
-        Integer valeurIndex = 0;
-
-        while (true) {
-            Integer min = trouverMinimum(minMax);
-
-            if (min == null || min == Integer.MAX_VALUE) {
-                break;
-            }
-
-            miseAJourIndex(res, listeIndexMin, min, valeurIndex);
-            valeurIndex++;
-            listeIndexMin.clear();
-            minMax = min;
-        }
-
-        return res;
-    }
-
-    /**
-     * Trouve le minimum dans le tableau.
-     *
-     * @param minMax La valeur minimale actuelle.
-     * @return Le minimum trouvé.
-     */
-    private Integer trouverMinimum(Integer minMax) {
-        Integer min = Integer.MAX_VALUE;
-
-        for (Integer val : tableau) {
-            if ((val < min) && (val > minMax)) {
-                min = val;
+    public void marquerOperations(int debut, int fin) {
+        nombreMarques = 0;
+        int premier = Math.max(debut, fin - MARQUES_MAX / 2);
+        for (int k = premier; k < fin && nombreMarques < MARQUES_MAX - 1; k++) {
+            int type = lecteur.type(k);
+            switch (type) {
+                case Observateur.COMPARAISON:
+                    ajouterMarque(lecteur.a(k), type);
+                    ajouterMarque(lecteur.b(k), type);
+                    break;
+                case Observateur.ECHANGE:
+                    ajouterMarque(lecteur.a(k), Observateur.ECRITURE);
+                    ajouterMarque(lecteur.b(k), Observateur.ECRITURE);
+                    break;
+                case Observateur.ECRITURE:
+                case Observateur.LECTURE:
+                    ajouterMarque(lecteur.a(k), type);
+                    break;
+                default:
+                    break; // memoire auxiliaire : pas de case du tableau a mettre en evidence
             }
         }
-
-        return min == Integer.MAX_VALUE ? null : min;
+        repaint();
     }
 
-    /**
-     * Met à jour les indexes dans la liste.
-     *
-     * @param res           La liste résultante.
-     * @param listeIndexMin La liste des indexes minimums.
-     * @param min           Le minimum actuel.
-     * @param valeurIndex   La valeur de l'index.
-     */
-    private void miseAJourIndex(List<Integer> res, List<Integer> listeIndexMin, Integer min, Integer valeurIndex) {
-        for (int i = 0; i < tableau.size(); i++) {
-            if (tableau.get(i).equals(min)) {
-                res.set(i, valeurIndex);
-                listeIndexMin.add(i);
-            }
-        }
+    /** Supprime les mises en evidence. */
+    public void effacerMarques() {
+        nombreMarques = 0;
+        repaint();
     }
 
-    /**
-     * Détermine la valeur de l'attribut ecart en fonction de la taille du tableauIndex.
-     */
-    private void determinerEcart() {
-        if (tableauIndex.size() > 900) {
-            ecart = 0;
-        } else if (tableauIndex.size() > 600) {
-            ecart = 1;
-        } else if (tableauIndex.size() > 300) {
-            ecart = 2;
-        } else {
-            ecart = 5;
+    private void ajouterMarque(int indice, int type) {
+        if (indice >= 0 && nombreMarques < MARQUES_MAX) {
+            marquesIndice[nombreMarques] = indice;
+            marquesType[nombreMarques] = type;
+            nombreMarques++;
         }
     }
 
     @Override
-    public void paintComponent(Graphics g) {
-        super.paintComponent(g);
-        Dimension fram = this.getSize();
-        int posX = 20;
-        int posY = fram.height - 50;
-        int LongueurXMax = fram.width - 20;
-        int LongueurYMax = (int) (fram.height * ((float) 80 / (float) 100));
+    protected void paintComponent(Graphics graphique) {
+        super.paintComponent(graphique);
+        Graphics2D g = (Graphics2D) graphique;
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-        dessinerRectangles(g, posX, posY, LongueurXMax, LongueurYMax);
-
-        List<Long> informations = triSelectionne.getListeComparaisonsAssignationsState().get(compteur); 
-        long nombreComparaisons = informations.get(0);
-        long nombreAssignations = informations.get(1);
-
-        afficherInformations(g, nombreComparaisons, nombreAssignations);
-      
-    }
-
-    /**
-     * Dessine des rectangles représentant les éléments du tableau avec différentes couleurs selon l'état actuel.
-     * 
-     * @param g Le contexte graphique où dessiner les rectangles.
-     * @param posX La position en X du coin supérieur gauche du premier rectangle.
-     * @param posY La position en Y du coin supérieur gauche du premier rectangle.
-     * @param LongueurXMax La longueur maximale des rectangles en X.
-     * @param LongueurYMax La longueur maximale des rectangles en Y.
-     */
-    private void dessinerRectangles(Graphics g, int posX, int posY, int LongueurXMax, int LongueurYMax) {
-        for (int i = 0; i < tableauIndex.size(); i++) {
-            int LongueurYElem = calculerLongueurYElem(LongueurYMax, i);
-            Color couleur = determinerCouleurRectangle(i);
-
-            g.setColor(couleur);
-            dessinerRectangle(g, posX, posY, LongueurXMax, LongueurYElem);
-
-            posX += LongueurXMax / tableauIndex.size();
+        int largeur = getWidth();
+        int hauteur = getHeight();
+        int margeGauche = 16;
+        int margeDroite = 16;
+        int margeHaut = 56;
+        int margeBas = 16;
+        int zoneLargeur = largeur - margeGauche - margeDroite;
+        int zoneHauteur = hauteur - margeHaut - margeBas;
+        int n = lecteur.taille();
+        if (n == 0 || zoneLargeur <= 0 || zoneHauteur <= 0) {
+            return;
         }
 
-        g.setColor(Color.black);
-    }
+        double pas = zoneLargeur / (double) n;
+        int ecart = pas >= 4 ? 1 : 0;
+        boolean termine = lecteur.estTermine();
 
-    /**
-     * Affiche les informations sur le nombre de comparaisons et d'assignations.
-     *
-     * @param g Le contexte graphique où afficher les informations.
-     * @param nombreComparaisons Le nombre de comparaisons jusqu'à cette instant.
-     * @param nombreAssignations Le nombre d'assignations jusqu'à cette instant.
-     */
-    private void afficherInformations(Graphics g, long nombreComparaisons, long nombreAssignations) {
-        g.drawString("Comparaisons jusqu'à cette instant : " + nombreComparaisons, 20, 20);
-        g.drawString("Assignations jusqu'à cette instant : " + nombreAssignations, 20, 40);
-    }
+        // Barres
+        for (int i = 0; i < n; i++) {
+            int x = margeGauche + (int) Math.floor(i * pas);
+            int xSuivant = margeGauche + (int) Math.floor((i + 1) * pas);
+            int l = Math.max(1, xSuivant - x - ecart);
+            int h = Math.max(1, (int) Math.round(zoneHauteur * (lecteur.valeur(i) + 1) / (double) (lecteur.getValeurMax() + 1)));
+            g.setColor(termine ? TRIE : BARRE);
+            g.fillRect(x, margeHaut + zoneHauteur - h, l, h);
+        }
 
-    /**
-     * Calcule la longueur en Y d'un élément du tableau en fonction de sa valeur et de la taille maximale en Y.
-     * 
-     * @param LongueurYMax La longueur maximale des rectangles en Y.
-     * @param i L'indice de l'élément dans le tableau.
-     * @return La longueur en Y de l'élément.
-     */
-    private int calculerLongueurYElem(int LongueurYMax, int i) {
-        int valeurElement = tableauIndex.get(i);
-        // Calcul du ratio de la valeur de l'élément par rapport à la taille totale du tableau
-        float ratioValeur = (float) valeurElement / (float) tableauIndex.size();
-        // Calcul de la longueur verticale de l'élément en utilisant le ratio et la longueur maximale en Y
-        int longueurYElem = (int) (LongueurYMax * ratioValeur) + 1;
-
-        return longueurYElem;
-    }
-
-    /**
-     * Détermine la couleur à utiliser pour dessiner un rectangle en fonction de l'état actuel.
-     * 
-     * @param i L'indice de l'élément dans le tableau.
-     * @return La couleur du rectangle.
-     */
-    private Color determinerCouleurRectangle(int i) {
-        Color couleur = Color.black;
-        Map<Integer, List<Integer>> indiceRougeStates = triSelectionne.getListeIndiceRougeState();
-        int nbEtats = triSelectionne.getListeState().size();
-
-        // Vérifier si l'état actuel contient des indices rouges
-        boolean indiceRougePresent = indiceRougeStates.containsKey(compteur) && (compteur != (nbEtats-1));
-
-        // Vérifie s'il y a des indices rouges
-        if (indiceRougePresent) {
-            List<Integer> indiceRougeState = indiceRougeStates.get(compteur);
-
-            // Vérifie si l'indice courant correspond à un indice rouge
-            if (indiceRougeState.get(0) == i) {
-                couleur = Color.red;
-            }
-
-            // Si la liste d'indices rouges a une taille de 2 
-            // et que l'indice courant correspond au deuxième indice rouge
-            if (indiceRougeState.size() == 2 && indiceRougeState.get(1) == i) {
-                couleur = Color.blue;
+        // Mises en evidence (les ecritures sont dessinees en dernier pour rester visibles)
+        if (!termine) {
+            int[] ordre = {Observateur.LECTURE, Observateur.COMPARAISON, Observateur.ECRITURE};
+            for (int type : ordre) {
+                for (int m = 0; m < nombreMarques; m++) {
+                    if (marquesType[m] != type) {
+                        continue;
+                    }
+                    int i = marquesIndice[m];
+                    if (i >= n) {
+                        continue;
+                    }
+                    int x = margeGauche + (int) Math.floor(i * pas);
+                    int xSuivant = margeGauche + (int) Math.floor((i + 1) * pas);
+                    int l = Math.max(2, xSuivant - x - ecart);
+                    int h = Math.max(1, (int) Math.round(zoneHauteur * (lecteur.valeur(i) + 1) / (double) (lecteur.getValeurMax() + 1)));
+                    g.setColor(type == Observateur.ECRITURE ? ECRITURE : type == Observateur.COMPARAISON ? COMPARAISON : LECTURE);
+                    g.fillRect(x, margeHaut + zoneHauteur - h, l, h);
+                }
             }
         }
 
-        return couleur;
-    }    
+        // Compteurs
+        NumberFormat format = NumberFormat.getIntegerInstance(Locale.FRANCE);
+        g.setColor(TEXTE);
+        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
+        FontMetrics fm = g.getFontMetrics();
+        String ligne1 = "Comparaisons : " + format.format(lecteur.getComparaisons())
+                + "     Lectures : " + format.format(lecteur.getLectures())
+                + "     \u00c9critures : " + format.format(lecteur.getEcritures())
+                + "     M\u00e9moire auxiliaire : " + format.format(lecteur.getAccesAuxiliaires());
+        String ligne2 = "Op\u00e9ration " + format.format(lecteur.getPosition()) + " / " + format.format(lecteur.nombreEtapes())
+                + (lecteur.estTronquee() ? "   (trace tronqu\u00e9e : tableau trop grand)" : "")
+                + (termine ? "   \u2013   Tableau tri\u00e9" : "");
+        g.drawString(ligne1, margeGauche, 8 + fm.getAscent());
+        g.setColor(new Color(0x55, 0x55, 0x55));
+        g.drawString(ligne2, margeGauche, 8 + fm.getAscent() + fm.getHeight());
+        if (titre != null) {
+            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 15));
+            FontMetrics fmTitre = g.getFontMetrics();
+            g.setColor(TEXTE);
+            g.drawString(titre, largeur - margeDroite - fmTitre.stringWidth(titre), 8 + fmTitre.getAscent());
+        }
 
-    /**
-     * Dessine un rectangle sur le composant graphique.
-     *
-     * @param g Le contexte graphique où dessiner le rectangle.
-     * @param posX La position en X du coin supérieur gauche du rectangle.
-     * @param posY La position en Y du coin supérieur gauche du rectangle.
-     * @param LongueurXMax La longueur maximale du rectangle en X.
-     * @param LongueurYElem La longueur du rectangle en Y.
-     */
-    private void dessinerRectangle(Graphics g, int posX, int posY, int LongueurXMax, int LongueurYElem) {
-        g.fillRect(posX, posY-LongueurYElem, LongueurXMax/tableauIndex.size()-ecart, LongueurYElem);
+        // Ligne de base
+        g.setColor(new Color(0xD0, 0xD0, 0xD0));
+        g.setStroke(new BasicStroke(1f));
+        g.drawLine(margeGauche, margeHaut + zoneHauteur, margeGauche + zoneLargeur, margeHaut + zoneHauteur);
     }
 }

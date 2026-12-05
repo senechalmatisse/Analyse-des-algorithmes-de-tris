@@ -1,69 +1,48 @@
 package ComparaisonTri.modele.algosTris;
 
-import java.util.*;
+import ComparaisonTri.modele.instrumentation.TableauInstrumente;
 
 /**
- * Cette classe implémente l'algorithme de tri pair-impair.
- * <i>Le tri pair-impair consiste à effectuer des comparaisons et des échanges alternés entre les éléments
- * aux positions impaires et paires du tableau jusqu'à ce que le tableau soit trié.</i>
+ * Tri pair-impair (odd-even transposition sort).
+ * <i>Alterne une phase ou l'on compare les paires (impair, pair) et une phase ou l'on compare
+ * les paires (pair, impair), jusqu'a ce qu'aucune permutation ne soit faite. Les comparaisons
+ * d'une meme phase sont independantes : l'algorithme est concu pour les machines paralleles.</i>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriPairImpair extends TriImplementation {
 
-    @Override
-    public String getNomAlgo() {
-        return "TriPairImpair";
+    public TriPairImpair() {
+        super(FicheAlgorithme.de("Tri pair-impair", Famille.ECHANGES)
+                .stable(true).adaptatif(true).quadratique(true)
+                .complexites("O(n)", "O(n^2)", "O(n^2)")
+                .description("Phases alternees de comparaisons (impair, pair) puis (pair, impair)."));
     }
 
     @Override
-    public List<Integer> trier(List<Integer> tableau) {
-        List<Integer> tableauCopie = new ArrayList<>(tableau);
+    protected void executer(TableauInstrumente t) {
+        int n = t.taille();
+        boolean permutation = true;
 
-        if (isListeChaqueInstantCreated()){
-            resetState(tableauCopie);
-        }
-
-        int taille = tableauCopie.size() - 1;
-        boolean permutation;
-
-        do {
+        while (permutation) {
             permutation = false;
 
-            permutation = comparerEtEchanger(tableauCopie, 1, taille, 2, permutation); // Comparaisons impaires-paires
-            permutation = comparerEtEchanger(tableauCopie, 0, taille, 2, permutation);
-        } while (permutation);
+            // Comparaisons impaires-paires : (1,2), (3,4), ...
+            for (int i = 1; i + 1 < n; i += 2) {
+                if (t.comparer(i, i + 1) > 0) {
+                    t.echanger(i, i + 1);
+                    permutation = true;
+                }
+            }
 
-        return tableauCopie;
-    }
-
-    /**
-     * Compare et échange des éléments dans un tableau.
-     * <p>
-     * Cette méthode parcourt le tableau en comparant les éléments aux positions spécifiées
-     * et les échange si nécessaire. La variable {@code permutation} est mise à true si au moins
-     * un échange a été effectué pendant le parcours.
-     * </p>
-     *
-     * @param tableau     Le tableau d'entiers à modifier.
-     * @param debut       L'indice du premier élément à comparer.
-     * @param fin         L'indice du dernier élément à comparer.
-     * @param incrementation   L'incrémentation entre les indices des éléments à comparer.
-     * @param permutation Variable indiquant si des échanges ont été effectués.
-     * @return {@code true} si des échanges ont été effectués, {@code false} sinon.
-     */
-    private boolean comparerEtEchanger(List<Integer> tableau, int debut, int fin, int incrementation, boolean permutation) {
-        for (int i = debut; i < fin; i += incrementation) {
-            if (tableau.get(i) > tableau.get(i + 1)) {
-                incrementerComparaisons();
-
-                echanger(tableau, i, i + 1);
-
-                permutation = true;
+            // Comparaisons paires-impaires : (0,1), (2,3), ...
+            for (int i = 0; i + 1 < n; i += 2) {
+                if (t.comparer(i, i + 1) > 0) {
+                    t.echanger(i, i + 1);
+                    permutation = true;
+                }
             }
         }
-
-        return permutation;
     }
 }

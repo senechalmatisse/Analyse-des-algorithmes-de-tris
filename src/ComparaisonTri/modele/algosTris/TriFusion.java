@@ -1,104 +1,86 @@
 package ComparaisonTri.modele.algosTris;
 
-import java.util.*;
+import ComparaisonTri.modele.instrumentation.TableauInstrumente;
 
 /**
- * Classe implémentant l'algorithme de tri fusion.
- * <i>Le tri fusion divise récursivement le tableau en deux moitiés,
- * trie chaque moitié séparément, puis fusionne les deux moitiés triées.</i>
+ * Tri fusion (descendant, "top-down").
+ * <i>On coupe le tableau en deux moities, on trie recursivement chaque moitie, puis on fusionne
+ * les deux moities triees.</i>
+ * <p>
+ * Version "pure" : elle fusionne meme quand les deux moities sont deja dans l'ordre, elle n'est
+ * donc pas adaptative (meme cout sur un tableau trie ou aleatoire, a la fusion pres). Comparer
+ * avec {@link TriFusionNaturel} et {@link TimSort}, qui exploitent les sequences deja triees.
+ * La memoire auxiliaire (n/2 cases) est allouee une seule fois.
+ * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriFusion extends TriImplementation {
 
-    @Override
-    public String getNomAlgo() {
-        return "TriFusion";
+    public TriFusion() {
+        super(FicheAlgorithme.de("Tri fusion", Famille.FUSION)
+                .stable(true).enPlace(false).adaptatif(false)
+                .complexites("O(n log n)", "O(n log n)", "O(n log n)")
+                .memoire("O(n)")
+                .description("Divise en deux moities, trie recursivement, puis fusionne."));
     }
 
     @Override
-    public List<Integer> trier(List<Integer> tab) {
-        List<Integer> tableauCopie = new ArrayList<>(tab);
+    protected void executer(TableauInstrumente t) {
+        TableauInstrumente auxiliaire = t.creerAuxiliaire(t.taille() / 2 + 1);
+        trierRecursif(t, auxiliaire, 0, t.taille());
+    }
 
-        // Mise à jour de l'état si nécessaire
-        if (isListeChaqueInstantCreated()){
-            resetState(tableauCopie);
+    private static void trierRecursif(TableauInstrumente t, TableauInstrumente aux, int debut, int fin) {
+        if (fin - debut < 2) {
+            return;
         }
-
-        int taille = tableauCopie.size();
-
-        if (taille <= 1) {
-            return tableauCopie; // Le tableau est déjà trié s'il a 0 ou 1 élément
-        }
-
-        int milieu = taille / 2;
-
-        // Divise le tableau en deux moitiés
-        List<Integer> partieGauche = new ArrayList<>(tableauCopie.subList(0, milieu));
-        List<Integer> partieDroite = new ArrayList<>(tableauCopie.subList(milieu, taille));
-
-        // Trie récursivement les deux moitiés
-        partieGauche = trier(partieGauche);
-        partieDroite = trier(partieDroite);
-
-        // Fusionne les deux moitiés triées
-        fusionner(tableauCopie, partieGauche, partieDroite);
-
-        return tableauCopie;
+        int milieu = (debut + fin) >>> 1;
+        trierRecursif(t, aux, debut, milieu);
+        trierRecursif(t, aux, milieu, fin);
+        fusionner(t, aux, debut, milieu, fin);
     }
 
     /**
-     * Fusionne deux sous-tableaux triés en un tableau trié.
+     * Fusionne les tranches triees [debut, milieu[ et [milieu, fin[ (fusion stable).
+     * La tranche de gauche est copiee dans la memoire auxiliaire ; les elements de droite restants
+     * a la fin sont deja a leur place.
      *
-     * @param tableau Le tableau principal à modifier.
-     * @param partieGauche La première moitié triée.
-     * @param partieDroite La deuxième moitié triée.
+     * @param t      le tableau.
+     * @param aux    memoire auxiliaire d'au moins (milieu - debut) cases.
+     * @param debut  debut de la tranche de gauche.
+     * @param milieu debut de la tranche de droite.
+     * @param fin    fin (exclue) de la tranche de droite.
      */
-    private void fusionner(List<Integer> tableau, List<Integer> partieGauche, List<Integer> partieDroite) {
-        int indiceGauche = 0, indiceDroite = 0, indiceTableau = 0;
+    static void fusionner(TableauInstrumente t, TableauInstrumente aux, int debut, int milieu, int fin) {
+        int longueurGauche = milieu - debut;
+        TableauInstrumente.copier(t, debut, aux, 0, longueurGauche);
 
-        // Parcourt les deux moitiés jusqu'à ce que l'une d'elles soit entièrement parcourue
-        while (indiceGauche < partieGauche.size() && indiceDroite < partieDroite.size()) {
-            incrementerComparaisons();
+        int i = 0;
+        int j = milieu;
+        int k = debut;
+        int valeurGauche = aux.lire(i);
+        int valeurDroite = t.lire(j);
 
-            // Compare les éléments actuels des deux moitiés et les place dans le tableau final
-            if (partieGauche.get(indiceGauche) <= partieDroite.get(indiceDroite)) {
-                tableau.set(indiceTableau++, partieGauche.get(indiceGauche++));
+        while (true) {
+            // Inegalite stricte : a egalite on prend a gauche, ce qui rend la fusion stable
+            if (t.comparerValeurs(valeurDroite, valeurGauche) < 0) {
+                t.ecrire(k++, valeurDroite);
+                if (++j == fin) {
+                    // Tranche de droite epuisee : on recopie le reste de la tranche de gauche
+                    t.ecrire(k++, valeurGauche);
+                    TableauInstrumente.copier(aux, i + 1, t, k, longueurGauche - i - 1);
+                    return;
+                }
+                valeurDroite = t.lire(j);
             } else {
-                tableau.set(indiceTableau++, partieDroite.get(indiceDroite++));
+                t.ecrire(k++, valeurGauche);
+                if (++i == longueurGauche) {
+                    return;
+                }
+                valeurGauche = aux.lire(i);
             }
-
-            // Mise à jour de l'état si nécessaire
-            if (isListeChaqueInstantCreated()) {
-                resetState(tableau, indiceTableau-1);
-            }
-
-            incrementerAssignations();
-        }
-
-        // Copie les éléments restants de partieGauche (s'il y en a)
-        while (indiceGauche < partieGauche.size()) {
-            tableau.set(indiceTableau++, partieGauche.get(indiceGauche++));
-
-            // Mise à jour de l'état si nécessaire
-            if (isListeChaqueInstantCreated()) {
-                resetState(tableau, indiceTableau-1);
-            }
-
-            incrementerAssignations();
-        }
-
-        // Copie les éléments restants de partieDroite (s'il y en a)
-        while (indiceDroite < partieDroite.size()) {
-            tableau.set(indiceTableau++, partieDroite.get(indiceDroite++));
-
-            // Mise à jour de l'état si nécessaire
-            if (isListeChaqueInstantCreated()) {
-                resetState(tableau, indiceTableau-1);
-            }
-
-            incrementerAssignations();
         }
     }
 }

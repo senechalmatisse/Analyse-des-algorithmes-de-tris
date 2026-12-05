@@ -1,72 +1,70 @@
 package ComparaisonTri.modele.algosTris;
 
-import java.util.*;
+import java.util.List;
+
+import ComparaisonTri.modele.instrumentation.Compteurs;
+import ComparaisonTri.modele.instrumentation.TableauInstrumente;
 
 /**
- * L'interface Tri définit la méthode de tri utilisée par différentes implémentations.
+ * L'interface Tri definit un algorithme de tri instrumente.
+ * <p>
+ * Le tri travaille <b>en place</b> sur un {@link TableauInstrumente} : toutes les comparaisons,
+ * lectures et ecritures sont comptees par le tableau lui-meme, de la meme facon pour tous les
+ * algorithmes. Les compteurs du dernier tri effectue restent disponibles via
+ * {@link #getDerniersCompteurs()}.
+ * </p>
  *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public interface Tri {
 
     /**
-     * Renvoie le nom de l'algorithme.
+     * Renvoie l'identifiant de l'algorithme (sans espace ni accent, ex : "TriFusion").
      *
-     * @return Le nom de l'lagorithme.
+     * @return l'identifiant de l'algorithme.
      */
     String getNomAlgo();
 
     /**
-     * Renvoie le nombre de comparaisons de l'algorithme.
+     * Renvoie la fiche descriptive (famille, stabilite, complexites...).
      *
-     * @return Le nombre de comparaisons.
+     * @return la fiche de l'algorithme.
      */
-    long getNombreComparaisons();
+    FicheAlgorithme getFiche();
 
     /**
-     * Renvoie le nombre d'échanges de l'algorithme.
+     * Trie le tableau instrumente en place (ordre croissant des cles).
      *
-     * @return Le nombre d'échanges.
+     * @param tableau le tableau a trier.
      */
-
-    long getNombreAssignations();
+    void trier(TableauInstrumente tableau);
 
     /**
-     * Renvoie un tableau trié.
+     * Renvoie une copie triee de la liste (la liste d'origine n'est pas modifiee).
      *
-     * @param tab Le tableau à trier.
-     * @return Le tableau trié.
+     * @param tab la liste a trier.
+     * @return une nouvelle liste triee.
      */
     List<Integer> trier(List<Integer> tab);
 
     /**
-     * Renvoie un dictionnaire qui à pour clé un instant et pour valeur la liste à cet instant  
+     * Renvoie les compteurs du dernier tri effectue par cette instance.
      *
-     * @return Un dictionnaire contenant la liste des états à chaque instant
+     * @return les compteurs (comparaisons, lectures, ecritures...).
      */
-    Map<Integer, List<Integer>> getListeState();
+    Compteurs getDerniersCompteurs();
 
     /**
-     * Renvoie un dictionnaire qui à pour clé un instant et pour valeur la liste des valeurs changés à cet instant  
+     * Renvoie le nombre de comparaisons du dernier tri.
      *
-     * @return Un dictionnaire contenant la liste des indices à mettre en rouge à chaque instant
+     * @return le nombre de comparaisons.
      */
-    Map<Integer, List<Integer>> getListeIndiceRougeState();
+    long getNombreComparaisons();
 
     /**
-     * Renvoie un dictionnaire qui à pour clé un instant et pour valeur la liste de taille 2 contenant le nombre de comparaisons et d'assignations effectués jusqu'à cet instant  
+     * Renvoie le nombre d'assignations (ecritures dans le tableau) du dernier tri.
      *
-     * @return Un dictionnaire contenant la liste des comparaisons et assignations à chaque instant
+     * @return le nombre d'ecritures.
      */
-    Map<Integer, List<Long>> getListeComparaisonsAssignationsState();
-
-    /**
-     * Récupere les états effectués dans le tri "tri" et les ajoute aux états du tri actuel
-     */
-    void recupStates(Tri tri);
-
-    /**
-     * Active la récuperation des états à chaque instants pour les afficher graphiquement dans la vue
-     */
-    void activateStates();
+    long getNombreAssignations();
 }

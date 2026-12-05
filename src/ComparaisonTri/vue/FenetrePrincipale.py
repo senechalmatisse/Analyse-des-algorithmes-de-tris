@@ -1,108 +1,116 @@
+import random
 import sys
 
-from PyQt5.QtWidgets import QApplication, QWidget, QPushButton, QVBoxLayout, QMessageBox, QLabel, QLineEdit, QDesktopWidget, QComboBox
-from PyQt5.QtCore import Qt
+from PyQt5.QtWidgets import (QApplication, QWidget, QPushButton, QVBoxLayout, QLabel, QLineEdit,
+                             QDesktopWidget, QComboBox, QFormLayout)
 
 from ComparaisonTri.controleur.VerifParamsVue import VerifParamsVue
 from ComparaisonTri.vue.FenetreResultats import FenetreResultats
 
+# Libelle affiche -> code compris par le programme Java
+FORMES = {
+    "Mélange (chaque élément choisi change de place)": "mel",
+    "Décroissant (bloc à l'envers)": "dec",
+    "Alterné (grand, petit, grand, petit...)": "alt",
+    "Local (petits déplacements)": "loc",
+    "Éléments étrangers (ajouts dans un tableau trié)": "ext",
+}
+
+REPARTITIONS = {
+    "Début du tableau": "debut",
+    "Milieu du tableau": "milieu",
+    "Fin du tableau": "fin",
+    "Plusieurs zones (4)": "zones",
+    "Partout (uniforme)": "uniforme",
+}
+
+
 class FenetrePrincipale(QWidget):
     """
-    Classe pour la fenêtre principale de l'application.
+    Fenetre principale : saisie des parametres du generateur de tableaux.
+    Le desordre est decrit par sa quantite (pourcentage d'elements deplaces), sa repartition
+    (ou se trouvent ces elements) et sa forme (comment ils sont permutes).
     """
 
     def __init__(self):
-        """
-        Initialise la fenêtre principale avec des champs de formulaire pour entrer les paramètres de l'analyse.
-        """
         super().__init__()
-    
+
         self.setWindowTitle("Analyse des algorithmes de tri")
-        self.resize(400, 300)
+        self.resize(520, 320)
         self.centrer()
-    
+
         self.initWidgets()
         self.initLayout()
-    
+
     def initWidgets(self):
-        """Initialise les widgets de la fenêtre."""
-        self.etiquette_generateur = QLabel("Type de générateur:")
-        self.combo_generateur = QComboBox()
-        self.combo_generateur.addItems(["DesordreIntervalleDec", "DesordreIntervallesDec",
-                                        "DesordreIntervalleMel", "DesordreIntervallesMel",
-                                        "DesordreIntervalleAlt", "DesordreIntervallesAlt",])
-        self.combo_generateur.currentTextChanged.connect(self.visibilite_champ_repartition)
+        """Initialise les widgets de la fenetre."""
+        self.combo_forme = QComboBox()
+        self.combo_forme.addItems(list(FORMES))
 
-        self.etiquette_taille = QLabel("Taille du tableau :")
-        self.taille = QLineEdit("1000")
-
-        self.etiquette_pourcentage = QLabel("Pourcentage de désordre :")
-        self.pourcentage = QLineEdit("30")
-
-        self.etiquette_repartition = QLabel("Répartition du désordre :")
         self.combo_repartition = QComboBox()
-        self.combo_repartition.addItems(["Début", "Milieu", "Fin"])
+        self.combo_repartition.addItems(list(REPARTITIONS))
+        self.combo_repartition.setCurrentText("Partout (uniforme)")
 
-        self.entrees = [self.etiquette_taille, self.taille, self.etiquette_pourcentage,
-                        self.pourcentage, self.etiquette_repartition, self.combo_repartition]
-    
-        self.bouton = QPushButton("Afficher résultats")
+        self.taille = QLineEdit("1000")
+        self.pourcentage = QLineEdit("30")
+        self.graine = QLineEdit(str(random.randint(1, 10 ** 6)))
+        self.graine.setToolTip("Même graine = même tableau (pour reproduire une expérience). Laisser vide pour un tirage aléatoire.")
+
+        self.bouton = QPushButton("Lancer la comparaison")
         self.bouton.clicked.connect(self.afficher_resultats)
-    
+
+        self.aide = QLabel("Conseil : pour la visualisation, une taille de 100 à 500 éléments est la plus lisible.")
+        self.aide.setWordWrap(True)
+
     def initLayout(self):
-        """Initialise le layout de la fenêtre."""
+        """Initialise le layout de la fenetre."""
+        formulaire = QFormLayout()
+        formulaire.addRow("Taille du tableau :", self.taille)
+        formulaire.addRow("Quantité de désordre (%) :", self.pourcentage)
+        formulaire.addRow("Répartition du désordre :", self.combo_repartition)
+        formulaire.addRow("Forme du désordre :", self.combo_forme)
+        formulaire.addRow("Graine (facultatif) :", self.graine)
+
         layout = QVBoxLayout()
-        layout.addWidget(self.etiquette_generateur)
-        layout.addWidget(self.combo_generateur)
-        for widget in self.entrees:
-            layout.addWidget(widget)
+        layout.addLayout(formulaire)
+        layout.addWidget(self.aide)
         layout.addWidget(self.bouton)
-    
         self.setLayout(layout)
 
     def centrer(self):
-        """Centre la fenêtre principale sur l'écran."""
+        """Centre la fenetre principale sur l'ecran."""
         self.move(QDesktopWidget().availableGeometry().center() - self.rect().center())
 
-    def visibilite_champ_repartition(self, texte):
-        """Gère la visibilité du champ de formulaire pour la répartition du désordre."""
-        visibilite = (texte != "DesordreIntervallesDec") and (texte != "DesordreIntervallesMel") and (texte != "DesordreIntervallesAlt")
-        self.etiquette_repartition.setVisible(visibilite)
-        self.combo_repartition.setVisible(visibilite)
-
     def afficher_resultats(self):
-        """Affiche la fenêtre des résultats avec les paramètres entrés."""
-        # Récupération des valeurs des champs en supprimant les espaces
-        generateur = self.combo_generateur.currentText()
+        """Affiche la fenetre des resultats avec les parametres entres."""
+        forme = FORMES[self.combo_forme.currentText()]
+        repartition = REPARTITIONS[self.combo_repartition.currentText()]
         taille = self.taille.text().replace(" ", "")
         pourcentage = self.pourcentage.text().replace(" ", "")
-        repartition = self.combo_repartition.currentText().lower().replace("é", "e")
+        graine = self.graine.text().replace(" ", "")
 
-        # Vérification des paramètres
-        if not VerifParamsVue.est_valide(taille, pourcentage):
+        if not VerifParamsVue.est_valide(taille, pourcentage, graine):
             return
 
-        # Sauvegarde des paramètres dans un fichier texte
-        self.sauvegarde_parametres(generateur, taille, pourcentage, repartition)
+        if graine == "":
+            graine = str(random.randint(1, 10 ** 6))
+            self.graine.setText(graine)
 
-        # Affichage de la fenêtre des résultats
-        self.fenetre_resultats = FenetreResultats(generateur, taille, pourcentage, repartition)
+        self.sauvegarde_parametres(forme, taille, pourcentage, repartition, graine)
+
+        self.fenetre_resultats = FenetreResultats(forme, taille, pourcentage, repartition, graine)
         self.fenetre_resultats.show()
 
-    def sauvegarde_parametres(self, generateur, taille, pourcentage, repartition):
-        """Sauvegarde les paramètres dans un fichier texte."""
-        # Liste contenant les paramètres à sauvegarder
-        parametres = [generateur, taille, pourcentage, repartition]
-
-        # Écrit les paramètres dans un fichier texte
-        with open("Execution/Configuration/parametres.txt", "w") as file:
-            for parametre in parametres:
-                file.write(f"{parametre}\n")
+    def sauvegarde_parametres(self, forme, taille, pourcentage, repartition, graine):
+        """Sauvegarde les parametres dans le fichier lu par le programme Java."""
+        with open("Execution/Configuration/parametres.txt", "w", encoding="utf-8") as fichier:
+            for parametre in [forme, taille, pourcentage, repartition, graine]:
+                fichier.write(f"{parametre}\n")
 
     def closeEvent(self, event):
-        """Gère l'événement de fermeture de la fenêtre principale."""
-        # Ferme toutes les fenêtres
+        """Ferme toutes les fenetres a la fermeture de la fenetre principale."""
         QApplication.closeAllWindows()
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

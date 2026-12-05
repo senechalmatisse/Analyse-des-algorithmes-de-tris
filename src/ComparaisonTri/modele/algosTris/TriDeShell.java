@@ -1,68 +1,87 @@
 package ComparaisonTri.modele.algosTris;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+
+import ComparaisonTri.modele.instrumentation.TableauInstrumente;
 
 /**
- * Classe implémentant l'algorithme de tri par sélection.
- * <i>Le tri de Shell, est une amélioration du tri par insertion @link{TriParInsertion}.
- * Il utilise une séquence d'intervalles prédéfinis pour effectuer plusieurs passes
- *  de tri par insertion sur des sous-séquences de l'ensemble de données.
- * À chaque passe, l'intervalle est réduit, ce qui permet de déplacer les éléments plus rapidement vers leur position finale.</i>
+ * Tri de Shell.
+ * <i>Amelioration du tri par insertion : on trie d'abord par insertion les sous-suites d'elements
+ * distants de h (h-tri), pour des valeurs de h decroissantes jusqu'a 1. Les grands ecarts deplacent
+ * rapidement les elements loin de leur place, le dernier passage (h = 1) est un tri par insertion
+ * sur un tableau presque trie.</i>
+ * <p>
+ * Suite d'ecarts de Ciura (2001) : 1, 4, 10, 23, 57, 132, 301, 701, 1750, prolongee par
+ * h(k+1) = floor(2,25 h(k)). Elle est nettement meilleure que la suite d'origine n/2, n/4, ...
+ * (utilisee dans la version precedente du projet), dont le pire cas est en O(n^2).
+ * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriDeShell extends TriImplementation {
 
-    @Override
-    public String getNomAlgo() {
-        return "TriDeShell";
+    private static final int[] ECARTS_CIURA = {1, 4, 10, 23, 57, 132, 301, 701, 1750};
+
+    public TriDeShell() {
+        super(FicheAlgorithme.de("Tri de Shell", Famille.INSERTION)
+                .stable(false).adaptatif(true)
+                .complexites("O(n log n)", "~O(n^1,25) (empirique)", "inconnue (suite de Ciura)")
+                .description("Tris par insertion d'elements distants de h, h decroissant (suite de Ciura)."));
+    }
+
+    /**
+     * Calcule la suite d'ecarts utilisee pour un tableau de taille n (ordre decroissant).
+     *
+     * @param n la taille du tableau.
+     * @return les ecarts strictement inferieurs a n, du plus grand au plus petit.
+     */
+    static List<Integer> ecarts(int n) {
+        List<Integer> croissants = new ArrayList<>();
+        for (int ecart : ECARTS_CIURA) {
+            if (ecart < n) {
+                croissants.add(ecart);
+            }
+        }
+        long ecart = ECARTS_CIURA[ECARTS_CIURA.length - 1];
+        while (true) {
+            ecart = (long) Math.floor(ecart * 2.25);
+            if (ecart >= n) {
+                break;
+            }
+            croissants.add((int) ecart);
+        }
+        List<Integer> decroissants = new ArrayList<>();
+        for (int k = croissants.size() - 1; k >= 0; k--) {
+            decroissants.add(croissants.get(k));
+        }
+        return decroissants;
     }
 
     @Override
-    public List<Integer> trier(List<Integer> tab) {
-        List<Integer> tableauCopie = new ArrayList<>(tab);
-        int taille = tableauCopie.size();
+    protected void executer(TableauInstrumente t) {
+        int n = t.taille();
 
-        // Mise à jour de l'état si nécessaire
-        if (isListeChaqueInstantCreated()){
-            resetState(tableauCopie);
-        }
+        for (int ecart : ecarts(n)) {
+            // h-tri : tri par insertion des elements distants de "ecart"
+            for (int i = ecart; i < n; i++) {
+                int cle = t.lire(i);
+                int j = i;
 
-        // Calcul des intervalles
-        for (int intervalle=taille/2; intervalle > 0; intervalle/=2) {
-
-            // Parcours des sous-tableaux
-            for (int posAct=intervalle; posAct < taille; posAct++) {
-                int valAct = tableauCopie.get(posAct); // Valeur actuelle
-                int posCmp = posAct; // Position de comparaison
-
-                // Insertion de la valeur actuelle dans le sous-tableau trié
-                while ((posCmp >= intervalle) && (tableauCopie.get(posCmp-intervalle) > valAct)) {
-                    incrementerComparaisons();
-                    tableauCopie.set(posCmp, tableauCopie.get(posCmp-intervalle));
-
-                    // Mise à jour de l'état si nécessaire
-                    if (isListeChaqueInstantCreated()){
-                        resetState(tableauCopie, posCmp);
+                while (j >= ecart) {
+                    int valeur = t.lire(j - ecart);
+                    if (t.comparerValeurs(valeur, cle) <= 0) {
+                        break;
                     }
-
-                    incrementerAssignations();
-                    posCmp -= intervalle; // Déplacement vers la gauche
+                    t.ecrire(j, valeur);
+                    j -= ecart;
                 }
 
-                // Insertion de la valeur actuelle à la position correcte
-                tableauCopie.set(posCmp, valAct);
-
-                // Mise à jour de l'état si nécessaire
-                if (isListeChaqueInstantCreated()){
-                    resetState(tableauCopie, posCmp);
+                if (j != i) {
+                    t.ecrire(j, cle);
                 }
-
-                incrementerAssignations();
             }
         }
-
-        return tableauCopie;
     }
 }

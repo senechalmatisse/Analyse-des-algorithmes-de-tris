@@ -1,73 +1,60 @@
 package ComparaisonTri.modele.algosTris;
 
-import java.util.*;
+import ComparaisonTri.modele.instrumentation.TableauInstrumente;
 
 /**
- * Cette classe implémente l'algorithme de tri par insertion.
- * <i>Le tri par insertion consiste à insérer chaque élément à la bonne position
- * dans une partie déjà triée du tableau.</i>
+ * Tri par insertion.
+ * <i>Chaque element est insere a sa place dans la partie deja triee du tableau, en decalant
+ * vers la droite les elements plus grands.</i>
+ * <p>
+ * Le nombre de decalages est exactement le nombre d'inversions I du tableau, et le nombre de
+ * comparaisons est compris entre I et I + n - 1 : c'est l'algorithme adaptatif de reference
+ * pour les tableaux presque tries (O(n + I)).
+ * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriParInsertion extends TriImplementation {
 
-    @Override
-    public String getNomAlgo() {
-        return "TriParInsertion";
+    public TriParInsertion() {
+        super(FicheAlgorithme.de("Tri par insertion", Famille.INSERTION)
+                .stable(true).adaptatif(true).quadratique(true)
+                .complexites("O(n)", "O(n^2)", "O(n^2)")
+                .description("Insere chaque element dans la partie triee ; cout O(n + inversions)."));
     }
 
     @Override
-    public List<Integer> trier(List<Integer> tab) {
-        List<Integer> tableauCopie = new ArrayList<>(tab);
-
-        if (isListeChaqueInstantCreated()){
-            resetState(tableauCopie);
-        }
-
-        for (int position=1; position < tableauCopie.size(); position++) {
-            int elementEnCours = tableauCopie.get(position);
-
-            deplacerElementsPlusPetits(tableauCopie, elementEnCours, position);
-        }
-
-        return tableauCopie;
+    protected void executer(TableauInstrumente t) {
+        trierPlage(t, 0, t.taille());
     }
 
     /**
-     * Déplace les éléments plus petits que l'élément donné vers la gauche dans le tableau,
-     * afin de maintenir l'ordre croissant.
+     * Trie par insertion la tranche [debut, fin[ (utilise aussi par l'Introsort).
      *
-     * @param tab Le tableau d'entiers à trier.
-     * @param element L'élément en cours de traitement qui doit être inséré à la bonne position.
-     * @param position La position actuelle de l'élément en cours dans le tableau.
+     * @param t     le tableau.
+     * @param debut premier indice (inclus).
+     * @param fin   dernier indice (exclu).
      */
-    private void deplacerElementsPlusPetits(List<Integer> tab, int element, int position) {
-        while ((position > 0) && (tab.get(position-1) > element)) {
-            incrementerComparaisons();
-            incrementerAssignations();
+    static void trierPlage(TableauInstrumente t, int debut, int fin) {
+        for (int i = debut + 1; i < fin; i++) {
+            int cle = t.lire(i);
+            int j = i - 1;
 
-            // Déplace l'élément précédent vers la droite
-            tab.set(position, tab.get(position-1));
-
-            // Met à jour l'état si nécessaire
-            if (isListeChaqueInstantCreated()){
-                resetState(tab, position);
+            // Decale vers la droite les elements strictement plus grands que la cle
+            while (j >= debut) {
+                int valeur = t.lire(j);
+                if (t.comparerValeurs(valeur, cle) <= 0) {
+                    break;
+                }
+                t.ecrire(j + 1, valeur);
+                j--;
             }
 
-            position -= 1;
-        }
-
-        // Insère l'élément à sa position correcte dans le tableau
-        tab.set(position, element);
-
-        // Met à jour l'état après l'insertion
-        incrementerAssignations();
-        resetState(tab, position);
-
-        // Remet à jour l'état si nécessaire
-        if (isListeChaqueInstantCreated()){
-            resetState(tab, position);
+            // Insere la cle a sa place (inutile si elle n'a pas bouge)
+            if (j + 1 != i) {
+                t.ecrire(j + 1, cle);
+            }
         }
     }
 }

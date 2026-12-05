@@ -12,6 +12,7 @@ ComparaisonTri.modele.generateur.intervalles
 ComparaisonTri.modele.generateur.intervalles.generateurAlterne
 ComparaisonTri.modele.generateur.intervalles.generateurDecroissant
 ComparaisonTri.modele.generateur.intervalles.generateurMelange
+ComparaisonTri.modele.instrumentation
 ComparaisonTri.vue
 Execution
 Execution.AvecInterface

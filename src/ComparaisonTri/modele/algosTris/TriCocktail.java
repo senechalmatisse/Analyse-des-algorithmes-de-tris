@@ -1,106 +1,55 @@
 package ComparaisonTri.modele.algosTris;
 
-import java.util.*;
+import ComparaisonTri.modele.instrumentation.TableauInstrumente;
 
 /**
- * Cette classe implémente l'algorithme de tri cocktail (shaker sort).
- * <i>Le tri cocktail est une variante du tri à bulles qui effectue des passages de gauche à droite
- * et de droite à gauche alternativement pour déplacer les éléments plus petits
- * ou plus grands vers leur position finale.</i>
+ * Tri cocktail (shaker sort).
+ * <i>Variante du tri a bulles qui alterne les passages de gauche a droite (le maximum remonte)
+ * et de droite a gauche (le minimum descend). Cela regle le probleme des "tortues" : un petit
+ * element situe en fin de tableau ne recule que d'une case par passe dans le tri a bulles.</i>
+ * <p>Les bornes sont ramenees a la position du dernier echange de chaque passage.</p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriCocktail extends TriImplementation {
 
-    @Override
-    public String getNomAlgo() {
-        return "TriCocktail";
+    public TriCocktail() {
+        super(FicheAlgorithme.de("Tri cocktail", Famille.ECHANGES)
+                .stable(true).adaptatif(true).quadratique(true)
+                .complexites("O(n)", "O(n^2)", "O(n^2)")
+                .description("Tri a bulles bidirectionnel : alterne passages montants et descendants."));
     }
 
     @Override
-    public List<Integer> trier(List<Integer> tableau) {
-        List<Integer> tableauCopie = new ArrayList<>(tableau);
+    protected void executer(TableauInstrumente t) {
+        int debut = 0;
+        int fin = t.taille() - 1;
 
-        // Réinitialisation de l'état si nécessaire
-        if (isListeChaqueInstantCreated()){
-            resetState(tableauCopie);
-        }
-
-        int taille = tableauCopie.size();
-
-        if(taille > 1) {
-            boolean echange = true; // Variable pour suivre si un échange a eu lieu
-            int debut = 0;  // Indice de début du sous-tableau
-            int fin = taille-2; // Indice de fin du sous-tableau
-
-            // Tant qu'il y a des échanges
-            while (echange) {
-                // Passage de gauche à droite
-                echange = passageGaucheDroite(tableauCopie, debut, fin, false);
-
-                // Si aucun échange n'a été effectué dans le dernier passage, sortir de la boucle
-                if (!echange) {
-                    break;
+        while (debut < fin) {
+            // Passage de gauche a droite : le maximum de [debut, fin] arrive en fin
+            int nouvelleFin = debut;
+            for (int j = debut; j < fin; j++) {
+                if (t.comparer(j, j + 1) > 0) {
+                    t.echanger(j, j + 1);
+                    nouvelleFin = j;
                 }
-
-                // Réduction du sous-tableau
-                fin--;
-
-                // Passage de droite à gauche
-                echange = passageDroiteGauche(tableauCopie, fin, debut, false);
-
-                // Réduction du sous-tableau
-                debut++;
             }
-        }
+            fin = nouvelleFin;
 
-        return tableauCopie;
-    }
-
-    /**
-     * Effectue un passage de gauche à droite dans le tableau et échange les éléments adjacents si nécessaire.
-     *
-     * @param tableau Le tableau d'entiers à trier.
-     * @param debut L'indice de début du passage.
-     * @param fin L'indice de fin du passage.
-     * @param echange Un indicateur indiquant s'il y a eu des échanges pendant le passage précédent.
-     * @return {@code true} s'il y a eu des échanges pendant ce passage, sinon {@code false}.
-     */
-    private boolean passageGaucheDroite(List<Integer> tableau, int debut, int fin, boolean echange) {
-        for (int indiceGauche=debut; indiceGauche <= fin; indiceGauche++) {
-            if (tableau.get(indiceGauche) > tableau.get(indiceGauche+1)) {
-                incrementerComparaisons();
-
-                echanger(tableau, indiceGauche, indiceGauche + 1);
-
-                echange = true; // Un échange a eu lieu pendant ce passage
+            if (debut >= fin) {
+                break;
             }
-        }
 
-        return echange;
-    }
-
-    /**
-     * Effectue un passage de droite à gauche dans le tableau et échange les éléments adjacents si nécessaire.
-     *
-     * @param tableau Le tableau d'entiers à trier.
-     * @param fin L'indice de fin du passage.
-     * @param debut L'indice de début du passage.
-     * @param echange Un indicateur indiquant s'il y a eu des échanges pendant le passage précédent.
-     * @return {@code true} s'il y a eu des échanges pendant ce passage, sinon {@code false}.
-     */
-    private boolean passageDroiteGauche(List<Integer> tableau, int fin, int debut, boolean echange) {
-        for (int indiceDroite=fin; indiceDroite >= debut; indiceDroite--) {
-            if (tableau.get(indiceDroite) > tableau.get(indiceDroite+1)) {
-                incrementerComparaisons();
-
-                echanger(tableau, indiceDroite, indiceDroite + 1);
-
-                echange = true; // Un échange a eu lieu pendant ce passage
+            // Passage de droite a gauche : le minimum de [debut, fin] arrive au debut
+            int nouveauDebut = fin;
+            for (int j = fin; j > debut; j--) {
+                if (t.comparer(j - 1, j) > 0) {
+                    t.echanger(j - 1, j);
+                    nouveauDebut = j;
+                }
             }
+            debut = nouveauDebut;
         }
-
-        return echange;
     }
 }

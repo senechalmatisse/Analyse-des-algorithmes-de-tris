@@ -1,0 +1,41 @@
+digraph algorithmes {
+  graph [rankdir=BT, fontname="DejaVu Sans", fontsize=10, nodesep=0.12, ranksep=0.5, bgcolor="white", pad=0.2, newrank=true];
+  node  [shape=box, style="rounded,filled", fillcolor="#f4f7fb", color="#9db3cf", fontname="DejaVu Sans", fontsize=9.5, margin="0.08,0.04"];
+  edge  [color="#7a8797", arrowsize=0.7];
+
+  tri  [label="<<interface>>\nTri", fillcolor="#e3eefb", color="#257de0"];
+  impl [label="<<abstract>>\nTriImplementation\ntrier(TableauInstrumente)\nexecuter(...) abstraite", fillcolor="#e3eefb", color="#257de0"];
+  fiche [label="FicheAlgorithme\nfamille, stable, adaptatif,\ncomplexites"];
+  tab  [label="TableauInstrumente\nlire, ecrire, echanger,\ncomparer, creerAuxiliaire"];
+  cpt  [label="Compteurs"];
+  obs  [label="<<interface>>\nObservateur"];
+  trace [label="TraceOperations"];
+  catal [label="CatalogueTris"];
+
+  impl -> tri [arrowhead=empty, style=dashed];
+  impl -> fiche [arrowhead=vee];
+  impl -> tab [arrowhead=vee, label=" trie", fontsize=8.5];
+  tab -> cpt [arrowhead=vee];
+  tab -> obs [arrowhead=vee];
+  trace -> obs [arrowhead=empty, style=dashed];
+  catal -> tri [arrowhead=vee];
+
+  subgraph cluster_ech { label="echanges"; color="#d5dde7"; TriABulles; TriCocktail; TriPairImpair; TriGnome; TriAPeigne; }
+  subgraph cluster_sel { label="selection"; color="#d5dde7"; TriParSelection; TriCycle; TriParTas; SmoothSort; }
+  subgraph cluster_ins { label="insertion"; color="#d5dde7"; TriParInsertion; TriParInsertionBinaire; TriDeShell; }
+  subgraph cluster_fus { label="fusion"; color="#d5dde7"; TriFusion; TriFusionNaturel; TimSort; }
+  subgraph cluster_par { label="partition"; color="#d5dde7"; Quicksort; QuicksortMedianeDe3; Introsort; }
+  subgraph cluster_dis { label="distribution"; color="#d5dde7"; PigeonholeSort; TriRadixLSD; }
+
+  edge [arrowhead=empty, color="#b0bac6"];
+  TriABulles -> impl; TriCocktail -> impl; TriPairImpair -> impl; TriGnome -> impl; TriAPeigne -> impl;
+  TriParSelection -> impl; TriCycle -> impl; TriParTas -> impl; SmoothSort -> impl;
+  TriParInsertion -> impl; TriParInsertionBinaire -> impl; TriDeShell -> impl;
+  TriFusion -> impl; TriFusionNaturel -> impl; TimSort -> impl;
+  Quicksort -> impl; QuicksortMedianeDe3 -> impl; Introsort -> impl;
+  PigeonholeSort -> impl; TriRadixLSD -> impl;
+  edge [arrowhead=vee, style=dotted, color="#9aa6b5", constraint=false];
+  TimSort -> TriParInsertionBinaire [label=" binarySort", fontsize=8];
+  Introsort -> TriParTas; Introsort -> TriParInsertion; Introsort -> QuicksortMedianeDe3;
+  TriFusionNaturel -> TriFusion [label=" fusionner", fontsize=8];
+}

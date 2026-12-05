@@ -1,86 +1,45 @@
 package ComparaisonTri.modele.algosTris;
 
-import java.util.*;
+import ComparaisonTri.modele.instrumentation.TableauInstrumente;
 
 /**
- * Cette classe implémente l'algorithme de tri à peigne.
- * <i>Le tri à peigne est une variante du tri à bulles qui améliore les performances
- * en échangeant des éléments avec un intervalle fixe plutôt qu'un à un.</i>
+ * Tri a peigne (comb sort).
+ * <i>Variante du tri a bulles qui compare des elements separes par un intervalle, divise par
+ * 1,3 a chaque passe. Les "tortues" (petits elements en fin de tableau) avancent ainsi tres vite.
+ * Quand l'intervalle vaut 1, c'est un tri a bulles qui s'arrete des qu'une passe n'echange rien.</i>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriAPeigne extends TriImplementation {
 
-    @Override
-    public String getNomAlgo() {
-        return "TriAPeigne";
+    /** Facteur de reduction de l'intervalle (valeur empirique classique). */
+    private static final double FACTEUR_REDUCTION = 1.3;
+
+    public TriAPeigne() {
+        super(FicheAlgorithme.de("Tri \u00e0 peigne", Famille.ECHANGES)
+                .stable(false).adaptatif(false)
+                .complexites("O(n log n)", "~O(n log n) (empirique)", "O(n^2)")
+                .description("Tri a bulles avec un intervalle de comparaison divise par 1,3 a chaque passe."));
     }
 
     @Override
-    public List<Integer> trier(List<Integer> tab) {
-        List<Integer> tableauCopie = new ArrayList<>(tab);
+    protected void executer(TableauInstrumente t) {
+        int n = t.taille();
+        int intervalle = n;
+        boolean echange = true;
 
-        if (isListeChaqueInstantCreated()){
-            resetState(tableauCopie);
-        }
+        while (intervalle > 1 || echange) {
+            // Reduction de l'intervalle d'environ 30 % (au minimum 1)
+            intervalle = Math.max(1, (int) (intervalle / FACTEUR_REDUCTION));
+            echange = false;
 
-        if(tableauCopie.size() > 1) {
-            int intervalle = tableauCopie.size();
-            boolean echange;
-
-            do {
-                intervalle = ajusterIntervalle(intervalle);
-                echange = faireUnPassage(tableauCopie, intervalle);
-            } while (intervalle > 1 || echange);
-        }
-
-        return tableauCopie;
-    }
-
-    /**
-     * Ajuste la valeur de l'intervalle en le réduisant d'environ 30% à chaque itération.
-     * Si la valeur devient inférieure à 1, elle est fixée à 1.
-     *
-     * @param intervalle L'intervalle actuel.
-     * @return Le nouvel intervalle ajusté.
-     */
-    private int ajusterIntervalle(int intervalle) {
-        // Réduction de l'intervalle d'environ 30%
-        intervalle = (int) (intervalle / 1.3);
-
-        incrementerComparaisons();
-
-        // Vérification si la nouvelle valeur de l'intervalle est inférieure à 1
-        // Si oui, retourne 1, sinon retourne la nouvelle valeur de l'intervalle
-        return (intervalle < 1) ? 1 : intervalle;
-    }
-
-    /**
-     * Effectue un passage sur le tableau en comparant les éléments distants d'un intervalle.
-     *
-     * @param tab        La liste d'entiers à trier.
-     * @param intervalle L'intervalle entre les éléments à comparer.
-     * @return {@code true} si au moins un échange a été effectué, sinon {@code false}.
-     */
-    private boolean faireUnPassage(List<Integer> tab, int intervalle) {
-        // Variable pour indiquer si des échanges ont été effectués
-        boolean echange = false;
-        int i = 0;
-
-        do {
-            // Comparaison des éléments distants de l'intervalle
-            if (tab.get(i) > tab.get(i+intervalle)) {
-                incrementerComparaisons();
-
-                echanger(tab, i, i + intervalle);
-
-                // Indiquer qu'un échange a été effectué
-                echange = true;
+            for (int i = 0; i + intervalle < n; i++) {
+                if (t.comparer(i, i + intervalle) > 0) {
+                    t.echanger(i, i + intervalle);
+                    echange = true;
+                }
             }
-            i++;
-        } while (i < tab.size() - intervalle);
-
-        return echange;
+        }
     }
 }

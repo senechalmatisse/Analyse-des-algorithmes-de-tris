@@ -1,56 +1,46 @@
 package ComparaisonTri.modele.algosTris;
 
-import java.util.*;
+import ComparaisonTri.modele.instrumentation.TableauInstrumente;
 
 /**
- * Classe implémentant l'algorithme de tri à bulles.
- * <i>Le tri à bulles ou tri par propagation1 est un algorithme de tri.
- * Il consiste à comparer répétitivement les éléments consécutifs d'un tableau,
- * et à les permuter lorsqu'ils sont mal triés.</i>
+ * Tri a bulles.
+ * <i>On compare repetitivement les elements consecutifs et on les permute lorsqu'ils sont mal
+ * ordonnes : a chaque passe, le plus grand element restant "remonte" a sa place.</i>
+ * <p>
+ * Version optimisee : la passe suivante s'arrete a la position du dernier echange (tout ce qui
+ * suit est deja a sa place) et le tri s'arrete des qu'une passe n'effectue aucun echange.
+ * Le nombre d'echanges est exactement le nombre d'inversions du tableau.
+ * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Université de Caen Normandie, France
+ * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriABulles extends TriImplementation {
 
-    @Override
-    public String getNomAlgo() {
-        return "TriABulles";
+    public TriABulles() {
+        super(FicheAlgorithme.de("Tri \u00e0 bulles", Famille.ECHANGES)
+                .stable(true).adaptatif(true).quadratique(true)
+                .complexites("O(n)", "O(n^2)", "O(n^2)")
+                .description("Permute les voisins mal ordonnes ; les grands elements remontent comme des bulles."));
     }
 
     @Override
-    public List<Integer> trier(List<Integer> tableau) {
-        List<Integer> tableauCopie = new ArrayList<>(tableau);
+    protected void executer(TableauInstrumente t) {
+        int fin = t.taille() - 1;
 
-        // Réinitialisation de l'état si nécessaire
-        if (isListeChaqueInstantCreated()){
-            resetState(tableauCopie);
-        }
+        while (fin > 0) {
+            int dernierEchange = 0;
 
-        int taille = tableauCopie.size()-1;
-
-        // Parcours du tableau en sens inverse
-        for (int i=taille; i >= 1; i--) {
-            boolean tableauTrie = true;
-
-            for (int j=0; j < i; j++) {
-                // Comparaison des éléments adjacents
-                if (tableauCopie.get(j+1) < tableauCopie.get(j)) {
-                    incrementerComparaisons();
-
-                    echanger(tableauCopie, j, j+1);
-
-                    // Marquage du tableau comme non trié
-                    tableauTrie = false;
+            for (int j = 0; j < fin; j++) {
+                // Comparaison des elements adjacents (toujours comptee, qu'elle soit vraie ou fausse)
+                if (t.comparer(j, j + 1) > 0) {
+                    t.echanger(j, j + 1);
+                    dernierEchange = j;
                 }
             }
 
-            // Si le tableau est trié, arrêter le tri
-            if (tableauTrie) {
-                break;
-            }
+            // Les elements situes apres le dernier echange sont a leur place definitive
+            fin = dernierEchange;
         }
-
-        return tableauCopie;
     }
 }
