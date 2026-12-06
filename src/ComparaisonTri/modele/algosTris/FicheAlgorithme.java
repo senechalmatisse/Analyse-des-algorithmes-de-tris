@@ -4,8 +4,6 @@ package ComparaisonTri.modele.algosTris;
  * Proprietes theoriques d'un algorithme de tri (utilisees par l'interface, le README
  * et l'analyse des resultats).
  * <p>Construction fluide : {@code FicheAlgorithme.de("Tri fusion", Famille.FUSION).stable(true)...}</p>
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public final class FicheAlgorithme {
 

@@ -26,7 +26,7 @@ if __name__ == "__main__":
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap, LogNorm, TwoSlopeNorm
 
-# ----------------------------------------------------------------------------- charte graphique
+# charte graphique
 
 ENCRE = "#191919"
 ENCRE_SECONDAIRE = "#666666"
@@ -107,7 +107,7 @@ def style():
     })
 
 
-# ----------------------------------------------------------------------------- donnees
+# donnees
 
 
 def charger(chemin):
@@ -168,7 +168,7 @@ def format_court(v):
     return f"{v:.1f}".replace(".", ",")
 
 
-# ----------------------------------------------------------------------------- figures
+# figures
 
 
 def figure_quantite(d, mesure="comparaisons", forme="mel", repartition="uniforme"):
@@ -302,7 +302,7 @@ def figure_forme_repartition(d, mesure="comparaisons", quantite=20):
     graduations = [-6, -4, -2, 0, 2, 4, 6]
     barre.set_yticks(graduations)
     barre.set_yticklabels([("×" + str(2 ** g)) if g >= 0 else f"1/{2 ** -g}" for g in graduations])
-    fig.suptitle(f"{MESURES[mesure][0]} relativement à un tableau aléatoire — {quantite} % de désordre, {texte_n(taille_principale(d))} "
+    fig.suptitle(f"{MESURES[mesure][0]} relativement à un tableau aléatoire - {quantite} % de désordre, {texte_n(taille_principale(d))} "
                  f"(bleu : moins coûteux, rouge : plus coûteux)", x=0.01, ha="left", fontsize=11, color=ENCRE)
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     for etiquette in ax.get_xticklabels():
@@ -422,7 +422,7 @@ def classement(d, mesure="tempsNs", forme_filtre=None):
     return pd.DataFrame(lignes)
 
 
-# ----------------------------------------------------------------------------- tableaux
+# tableaux
 
 
 def vers_latex(table, legende, etiquette, format_valeur=format_court, premiere_colonne="Algorithme"):
@@ -449,7 +449,7 @@ def vers_markdown(table, format_valeur=format_court, premiere_colonne="Algorithm
     return "\n".join(lignes) + "\n"
 
 
-# ----------------------------------------------------------------------------- programme principal
+# main
 
 
 def produire_tout(chemin_csv, dossier):

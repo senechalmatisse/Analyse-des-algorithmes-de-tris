@@ -1,5 +1,7 @@
 package ComparaisonTri.vue;
 
+import ComparaisonTri.modele.instrumentation.LecteurTrace;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
@@ -25,7 +27,6 @@ import ComparaisonTri.modele.generateur.MesuresDesordre;
  * </ul>
  *
  * @see JPanel
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class AffichageTri extends JPanel {
 

@@ -9,8 +9,6 @@ import java.util.Arrays;
  * (memoire en O(n x etapes)), on ne memorise que les operations : la memoire est en O(etapes)
  * et l'on peut rejouer le tri dans les deux sens (une ecriture memorise l'ancienne valeur).
  * </p>
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public final class TraceOperations implements Observateur {
 

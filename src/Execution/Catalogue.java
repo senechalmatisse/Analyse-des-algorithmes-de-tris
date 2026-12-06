@@ -16,8 +16,6 @@ import ComparaisonTri.modele.algosTris.Tri;
  *   <li>{@code --noms} : un identifiant par ligne ;</li>
  *   <li>{@code --markdown} : tableau Markdown (README).</li>
  * </ul>
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class Catalogue {
 

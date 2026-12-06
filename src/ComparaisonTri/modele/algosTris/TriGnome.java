@@ -9,7 +9,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * de voisins, sans boucle imbriquee.</i>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriGnome extends TriImplementation {
 
@@ -17,7 +16,7 @@ public class TriGnome extends TriImplementation {
         super(FicheAlgorithme.de("Tri gnome", Famille.ECHANGES)
                 .stable(true).adaptatif(true).quadratique(true)
                 .complexites("O(n)", "O(n^2)", "O(n^2)")
-                .description("Avance si le couple est ordonne, sinon echange et recule d'un pas."));
+                .description("Avance tant que deux voisins sont bien rang\u00e9s ; sinon il les \u00e9change et recule d'un pas, comme un jardinier qui range ses pots de fleurs. C'est un tri par insertion r\u00e9alis\u00e9 uniquement par \u00e9changes."));
     }
 
     @Override

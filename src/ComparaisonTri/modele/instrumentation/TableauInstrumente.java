@@ -18,8 +18,6 @@ import java.util.Arrays;
  * Un tableau auxiliaire (memoire de travail) partage les compteurs du tableau principal, mais ses
  * acces sont comptes separement ({@link Compteurs#getLecturesAuxiliaires()}...).
  * </p>
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public final class TableauInstrumente {
 
@@ -97,7 +95,7 @@ public final class TableauInstrumente {
         return valeur >> decalageCle;
     }
 
-    // ------------------------------------------------------------------ acces comptes
+    // acces comptes
 
     /**
      * Lit une case (1 lecture).
@@ -267,7 +265,7 @@ public final class TableauInstrumente {
         }
     }
 
-    // ------------------------------------------------------------------ acces non comptes
+    // acces non comptes
 
     /**
      * Valeur d'une case sans comptage (affichage, tests).

@@ -12,7 +12,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriParSelection extends TriImplementation {
 
@@ -20,7 +19,7 @@ public class TriParSelection extends TriImplementation {
         super(FicheAlgorithme.de("Tri par s\u00e9lection", Famille.SELECTION)
                 .stable(false).adaptatif(false).quadratique(true)
                 .complexites("O(n^2)", "O(n^2)", "O(n^2)")
-                .description("Place a chaque etape le minimum des elements restants ; au plus n-1 echanges."));
+                .description("Cherche le plus petit \u00e9l\u00e9ment restant et le place au d\u00e9but, puis recommence avec le reste. Il fait toujours le m\u00eame nombre de comparaisons, quel que soit le d\u00e9sordre, mais au plus n \u2212 1 \u00e9changes."));
     }
 
     @Override

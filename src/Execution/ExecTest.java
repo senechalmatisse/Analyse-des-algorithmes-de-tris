@@ -6,14 +6,13 @@ import org.junit.runner.notification.Failure;
 
 import ComparaisonTri.modele.algosTris.algosTrisTests.AlgorithmesTriTest;
 import ComparaisonTri.modele.algosTris.algosTrisTests.TableauInstrumenteTest;
+import ComparaisonTri.modele.application.applicationTests.ModeleApplicationTest;
 import ComparaisonTri.modele.generateur.generateurTests.GenerateurDesordreTest;
 import ComparaisonTri.modele.generateur.generateurTests.MesuresDesordreTest;
 
 /**
  * Lance tous les tests JUnit du projet et affiche un bilan.
  * Le code de retour vaut 0 si tous les tests passent, 1 sinon.
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class ExecTest {
 
@@ -25,7 +24,8 @@ public class ExecTest {
             TableauInstrumenteTest.class,
             AlgorithmesTriTest.class,
             MesuresDesordreTest.class,
-            GenerateurDesordreTest.class
+            GenerateurDesordreTest.class,
+            ModeleApplicationTest.class
         };
 
         boolean succes = true;

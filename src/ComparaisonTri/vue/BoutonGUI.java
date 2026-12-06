@@ -1,5 +1,7 @@
 package ComparaisonTri.vue;
 
+import ComparaisonTri.modele.instrumentation.LecteurTrace;
+
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -31,8 +33,6 @@ import ComparaisonTri.modele.instrumentation.Observateur;
  * (l'ancienne version modifiait l'affichage depuis un autre fil et bouclait en continu pendant
  * les pauses, ce qui occupait inutilement le processeur).
  * </p>
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class BoutonGUI extends JPanel {
 

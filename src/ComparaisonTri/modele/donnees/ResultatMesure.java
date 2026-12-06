@@ -8,8 +8,6 @@ import ComparaisonTri.modele.instrumentation.Compteurs;
 
 /**
  * Resultat de la mesure d'un tri sur un tableau : compteurs d'operations et temps d'execution.
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class ResultatMesure {
 

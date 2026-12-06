@@ -8,32 +8,59 @@ Il existe tout un bestiaire d'algorithmes de tri : certains peu efficaces, d'aut
 
 Le rapport complet est dans [`rapport/rapport.pdf`](rapport/rapport.pdf). Les données brutes et toutes les figures sont dans [`resultats/`](resultats/).
 
----
-
 ## Sommaire
 
-1. [Démarrage rapide](#démarrage-rapide)
-2. [Les 20 algorithmes](#les-20-algorithmes)
-3. [Le générateur de désordre](#le-générateur-de-désordre)
-4. [Utilisation](#utilisation)
-5. [Résultats principaux](#résultats-principaux)
-6. [Organisation du code](#organisation-du-code)
-7. [Ce qui a changé dans cette version](#ce-qui-a-changé-dans-cette-version)
+1. [Lancer l'application](#lancer-lapplication)
+2. [Démarrage rapide (ligne de commande)](#démarrage-rapide-ligne-de-commande)
+3. [Les 20 algorithmes](#les-20-algorithmes)
+4. [Le générateur de désordre](#le-générateur-de-désordre)
+5. [Utilisation en ligne de commande](#utilisation-en-ligne-de-commande)
+6. [Résultats principaux](#résultats-principaux)
+7. [Organisation du code](#organisation-du-code)
+8. [Ce qui a changé dans cette version](#ce-qui-a-changé-dans-cette-version)
+
+## Lancer l'application
+
+Tout le projet s'utilise depuis une application graphique : comparer les algorithmes, regarder un tri, lancer des expériences, explorer les résultats, consulter les fiches des algorithmes et vérifier le programme.
+
+![Écran d'accueil de l'application](docs/captures/accueil.png)
+
+**Il suffit d'avoir Java**, version 8 ou plus récente (par exemple [Temurin](https://adoptium.net)). Rien à compiler : le programme est fourni dans `AnalyseDesTris.jar`.
+
+| Système | Pour lancer l'application |
+|---|---|
+| Windows | double-cliquez sur `Lancer-Windows.bat` (ou directement sur `AnalyseDesTris.jar`) |
+| macOS | double-cliquez sur `Lancer-macOS.command` ; la première fois, faites clic droit puis *Ouvrir* |
+| Linux | double-cliquez sur `Lancer-Linux.sh`, ou tapez `java -jar AnalyseDesTris.jar` |
+### Ecrans
+
+| Comparer                                        | Voir un tri (duel)                                                    |
+| ----------------------------------------------- | --------------------------------------------------------------------- |
+| ![Écran Comparer](docs/captures/comparer.png)   | ![Écran Voir un tri en mode duel](docs/captures/voir_un_tri_duel.png) |
+| **Résultats**                                   | **Expérimenter**                                                      |
+| ![Écran Résultats](docs/captures/resultats.png) | ![Écran Expérimenter](docs/captures/experimenter.png)                 |
+
+> [!NOTE]
+> Le menu **Aide → Guide de démarrage** (touche F1) explique les notions de quantité, de répartition, de forme et de graine. Ctrl+1 à Ctrl+7 changent d'écran ; dans « Voir un tri », la barre d'espace lance ou met en pause l'animation. Vos expériences sont enregistrées dans `resultats/mes_experiences/`.
+
+> [!TIP]
+> Pour reconstruire `AnalyseDesTris.jar` après une modification : `cd src && ./construireApplication.sh` (JDK 8 ou plus). Pendant le développement, `./runApplication.sh` compile si besoin puis lance l'application.
 
 ---
 
-## Démarrage rapide
+## Démarrage rapide (ligne de commande)
 
-**Prérequis** : un JDK 8 ou plus récent (`javac`, `java`) ; Python 3 avec `matplotlib` et `pandas` pour les graphiques ; `PyQt5` en plus pour l'interface graphique Python.
+**Prérequis** : un JDK 8 ou plus récent (`javac`, `java`) ; Python 3 avec `matplotlib` et `pandas` pour les figures de la campagne ; `PyQt5` seulement pour l'ancienne interface Python.
 
 ```bash
-python3 -m pip install matplotlib pandas PyQt5   # une seule fois
+python3 -m pip install matplotlib pandas        # une seule fois (figures)
 cd src
 ./compil.sh                                     # compile le programme et les tests dans ../build
-./runTest.sh                                    # 39 tests JUnit
+./runApplication.sh                             # application graphique (comme AnalyseDesTris.jar)
+./runTest.sh                                    # 46 tests JUnit
 ./runVisualisation.sh mel 200 30 uniforme TimSort   # voir un tri
 ./runSansInterface.sh mel 1000 30 uniforme 42   # comparer les 20 algorithmes
-./runAvecInterface.sh                           # interface graphique complète
+./runAvecInterface.sh                           # ancienne interface Python (PyQt5)
 ./runExperimentation.sh e                       # campagne complète (environ 5 min) + figures
 ```
 
@@ -43,28 +70,28 @@ Tous les scripts se lancent **depuis le dossier `src`**. Sous Windows, utilisez 
 
 ## Les 20 algorithmes
 
-| Algorithme | Famille | Meilleur cas | Moyenne | Pire cas | Mémoire | Stable | Adaptatif |
-|---|---|---|---|---|---|---|---|
-| Tri à bulles (`TriABulles`) | échanges | O(n) | O(n²) | O(n²) | O(1) | oui | oui |
-| Tri cocktail (`TriCocktail`) | échanges | O(n) | O(n²) | O(n²) | O(1) | oui | oui |
-| Tri pair-impair (`TriPairImpair`) | échanges | O(n) | O(n²) | O(n²) | O(1) | oui | oui |
-| Tri gnome (`TriGnome`) ★ | échanges | O(n) | O(n²) | O(n²) | O(1) | oui | oui |
-| Tri à peigne (`TriAPeigne`) | échanges | O(n log n) | ≈ O(n log n) | O(n²) | O(1) | non | non |
-| Tri par sélection (`TriParSelection`) | sélection | O(n²) | O(n²) | O(n²) | O(1) | non | non |
-| Tri par cycles (`TriCycle`) ★ | sélection | O(n²) | O(n²) | O(n²) | O(1) | non | non |
-| Tri par tas (`TriParTas`) | sélection | O(n log n) | O(n log n) | O(n log n) | O(1) | non | non |
-| Smoothsort (`SmoothSort`) | sélection | O(n) | O(n log n) | O(n log n) | O(1) | non | oui |
-| Tri par insertion (`TriParInsertion`) | insertion | O(n) | O(n²) | O(n²) | O(1) | oui | oui |
-| Insertion binaire (`TriParInsertionBinaire`) ★ | insertion | O(n log n) comp. | O(n²) dépl. | O(n²) dépl. | O(1) | oui | oui |
-| Tri de Shell (`TriDeShell`) | insertion | O(n log n) | ≈ O(n^1,25) | inconnu (Ciura) | O(1) | non | oui |
-| Tri fusion (`TriFusion`) | fusion | O(n log n) | O(n log n) | O(n log n) | O(n) | oui | non |
-| Fusion naturelle (`TriFusionNaturel`) ★ | fusion | O(n) | O(n log n) | O(n log n) | O(n) | oui | oui |
-| Timsort (`TimSort`) | fusion | O(n) | O(n log n) | O(n log n) | O(n) | oui | oui |
-| Quicksort, pivot = dernier (`Quicksort`) | partition | O(n log n) | O(n log n) | O(n²), **tableau trié** | O(log n) à O(n) | non | non |
-| Quicksort, médiane de 3 (`QuicksortMedianeDe3`) ★ | partition | O(n log n) | O(n log n) | O(n²) (rare) | O(log n) | non | non |
-| Introsort (`Introsort`) | partition | O(n log n) | O(n log n) | O(n log n) | O(log n) | non | non |
-| Tri par casiers (`PigeonholeSort`) | distribution | O(n + k) | O(n + k) | O(n + k) | O(n + k) | oui | non |
-| Tri par base LSD (`TriRadixLSD`) ★ | distribution | O(d(n + b)) | O(d(n + b)) | O(d(n + b)) | O(n + b) | oui | non |
+| Algorithme                                        | Famille      | Meilleur cas     | Moyenne      | Pire cas                | Mémoire         | Stable | Adaptatif |
+| ------------------------------------------------- | ------------ | ---------------- | ------------ | ----------------------- | --------------- | ------ | --------- |
+| Tri à bulles (`TriABulles`)                       | échanges     | O(n)             | O(n²)        | O(n²)                   | O(1)            | oui    | oui       |
+| Tri cocktail (`TriCocktail`)                      | échanges     | O(n)             | O(n²)        | O(n²)                   | O(1)            | oui    | oui       |
+| Tri pair-impair (`TriPairImpair`)                 | échanges     | O(n)             | O(n²)        | O(n²)                   | O(1)            | oui    | oui       |
+| Tri gnome (`TriGnome`) ★                          | échanges     | O(n)             | O(n²)        | O(n²)                   | O(1)            | oui    | oui       |
+| Tri à peigne (`TriAPeigne`)                       | échanges     | O(n log n)       | ≈ O(n log n) | O(n²)                   | O(1)            | non    | non       |
+| Tri par sélection (`TriParSelection`)             | sélection    | O(n²)            | O(n²)        | O(n²)                   | O(1)            | non    | non       |
+| Tri par cycles (`TriCycle`) ★                     | sélection    | O(n²)            | O(n²)        | O(n²)                   | O(1)            | non    | non       |
+| Tri par tas (`TriParTas`)                         | sélection    | O(n log n)       | O(n log n)   | O(n log n)              | O(1)            | non    | non       |
+| Smoothsort (`SmoothSort`)                         | sélection    | O(n)             | O(n log n)   | O(n log n)              | O(1)            | non    | oui       |
+| Tri par insertion (`TriParInsertion`)             | insertion    | O(n)             | O(n²)        | O(n²)                   | O(1)            | oui    | oui       |
+| Insertion binaire (`TriParInsertionBinaire`) ★    | insertion    | O(n log n) comp. | O(n²) dépl.  | O(n²) dépl.             | O(1)            | oui    | oui       |
+| Tri de Shell (`TriDeShell`)                       | insertion    | O(n log n)       | ≈ O(n^1,25)  | inconnu (Ciura)         | O(1)            | non    | oui       |
+| Tri fusion (`TriFusion`)                          | fusion       | O(n log n)       | O(n log n)   | O(n log n)              | O(n)            | oui    | non       |
+| Fusion naturelle (`TriFusionNaturel`) ★           | fusion       | O(n)             | O(n log n)   | O(n log n)              | O(n)            | oui    | oui       |
+| Timsort (`TimSort`)                               | fusion       | O(n)             | O(n log n)   | O(n log n)              | O(n)            | oui    | oui       |
+| Quicksort, pivot = dernier (`Quicksort`)          | partition    | O(n log n)       | O(n log n)   | O(n²), **tableau trié** | O(log n) à O(n) | non    | non       |
+| Quicksort, médiane de 3 (`QuicksortMedianeDe3`) ★ | partition    | O(n log n)       | O(n log n)   | O(n²) (rare)            | O(log n)        | non    | non       |
+| Introsort (`Introsort`)                           | partition    | O(n log n)       | O(n log n)   | O(n log n)              | O(log n)        | non    | non       |
+| Tri par casiers (`PigeonholeSort`)                | distribution | O(n + k)         | O(n + k)     | O(n + k)                | O(n + k)        | oui    | non       |
+| Tri par base LSD (`TriRadixLSD`) ★                | distribution | O(d(n + b))      | O(d(n + b))  | O(d(n + b))             | O(n + b)        | oui    | non       |
 
 ★ : nouveaux algorithmes. La liste à jour est affichée par `java -cp ../build Execution.Catalogue` ; l'ajout d'un algorithme se fait à un seul endroit, `CatalogueTris.java`.
 
@@ -107,7 +134,7 @@ Le pourcentage seul ne dit pas tout du désordre. Pour chaque tableau, le progra
 
 ---
 
-## Utilisation
+## Utilisation en ligne de commande
 
 ### Comparer tous les algorithmes sur une configuration
 
@@ -118,16 +145,16 @@ Le pourcentage seul ne dit pas tout du désordre. Pour chaque tableau, le progra
 
 Chaque algorithme trie **20 tableaux différents** générés avec ces paramètres (graines consécutives), après une phase de chauffe de la JVM. Les résultats vont dans `src/ComparaisonTri/modele/donnees/resultatsTris.json` (chaque exécution) et `resultatsMoyensTris.json` (moyennes). Le menu propose ensuite trois choix : visualiser un tri, comparer les algorithmes (histogramme) ou afficher la dispersion des mesures (boîtes à moustaches et coefficient de variation). Les mesures disponibles sont les comparaisons, les lectures, les écritures (assignations), les accès totaux et le temps.
 
-### Interface graphique
+### Ancienne interface graphique (Python)
 
-`./runAvecInterface.sh` ouvre un formulaire : taille, quantité, répartition, forme et graine. La fenêtre de résultats lance la comparaison, puis donne accès à la visualisation, à l'histogramme et à la dispersion.
+`./runAvecInterface.sh` ouvre l'ancienne interface en PyQt5 : un formulaire (taille, quantité, répartition, forme et graine), puis une fenêtre de résultats donnant accès à la visualisation, à l'histogramme et à la dispersion. L'application Java (`AnalyseDesTris.jar`, voir plus haut) la remplace et couvre l'ensemble du projet.
 
 ### Visualisation d'un tri
 
 ```bash
 ./runVisualisation.sh mel 200 30 uniforme TimSort 42
 ./runVisualisation.sh ext 200 25 fin TriParInsertion 4 --capture tri.png 0.35   # image, sans fenêtre
-./runVisualisation.sh dec 150 40 zones SmoothSort 1 --film images/ 90          # suite d'images
+./runVisualisation.sh dec 150 40 zones SmoothSort 1 --film images/ 90           # suite d'images
 ```
 
 L'algorithme est exécuté une seule fois et **chaque opération est enregistrée**. La fenêtre rejoue ensuite cette trace :
@@ -143,9 +170,9 @@ L'algorithme est exécuté une seule fois et **chaque opération est enregistré
 ### Campagne d'expériences
 
 ```bash
-./runExperimentation.sh e [complet|quantite|repartition|taille|rapide] [graines]   # mesurer puis tracer
-./runExperimentation.sh g                                                         # retracer les figures
-./runExperimentation.sh a                                                         # explorer les résultats
+./runExperimentation.sh e [complet|quantite|repartition|taille|rapide] [graines]  # mesurer puis tracer
+./runExperimentation.sh g   # retracer les figures
+./runExperimentation.sh a   # explorer les résultats
 ```
 
 Le plan complet comporte 152 configurations × 5 graines, soit 760 tableaux et 14 840 mesures ; il dure environ 5 minutes. Il comprend trois expériences :
@@ -159,7 +186,7 @@ Les résultats sont écrits dans `resultats/campagne.csv`, les figures dans `res
 ### Tests et documentation
 
 ```bash
-./runTest.sh       # 39 tests : correction, permutation, stabilité, identités de comptage, générateur, mesures
+./runTest.sh       # 46 tests : correction, permutation, stabilité, comptage, générateur, mesures, application
 ./runJavadoc.sh    # documentation dans docs/api
 ```
 
@@ -184,56 +211,3 @@ Ces résultats viennent de la campagne fournie (`resultats/campagne.csv`, 5 grai
 | | |
 |---|---|
 | ![Effet de la forme et de la répartition](resultats/figures/forme_repartition_comparaisons_5.png) | ![Corrélation avec les mesures de désordre](resultats/figures/correlations_comparaisons.png) |
-
----
-
-## Organisation du code
-
-```
-src/
-├── compil.sh, runTest.sh, runSansInterface.sh, runAvecInterface.sh,
-│   runVisualisation.sh, runExperimentation.sh, runJavadoc.sh
-├── ComparaisonTri/
-│   ├── controleur/        VerifParams.java (paramètres, création des générateurs), VerifParamsVue.py
-│   ├── modele/
-│   │   ├── instrumentation/  TableauInstrumente, Compteurs, Observateur, TraceOperations
-│   │   ├── algosTris/        Tri, TriImplementation, FicheAlgorithme, CatalogueTris, 20 algorithmes, tests
-│   │   ├── generateur/       Generateur, GenerateurImpl, GenerateurDesordre, FormeDesordre,
-│   │   │                     RepartitionDesordre, MesuresDesordre, anciens générateurs, tests
-│   │   └── donnees/          BancDEssai (mesure), ResultatMesure, fichiers JSON
-│   └── vue/
-│       ├── FenetreVisualisation, AffichageTri, AffichageTableau, BoutonGUI,
-│       │   LecteurTrace, SonTri                                 (Java / Swing)
-│       └── FenetrePrincipale, FenetreResultats, ComparaisonAlgorithmes, EcartType,
-│           Experimentation, AnalyseExperimentale                (Python)
-└── Execution/
-    ├── SansInterface/, AvecInterface/   comparaison pour une configuration (JSON)
-    ├── Experimentation/                 campagne d'expériences (CSV)
-    ├── Catalogue.java                   liste des algorithmes
-    └── ExecTest.java                    lancement des tests JUnit
-resultats/   campagne.csv, figures/, tableaux/
-rapport/     rapport.pdf et ses sources LaTeX
-docs/api/    Javadoc
-```
-
----
-
-## Ce qui a changé dans cette version
-
-La version précédente comportait des erreurs qui faussaient la réponse à la question scientifique. Elles sont toutes corrigées et couvertes par des tests.
-
-| Problème constaté | Conséquence | Correction |
-|---|---|---|
-| Comparaisons comptées seulement quand elles étaient vraies (bulles, cocktail, pair-impair, sélection, tas, peigne, Shell, insertion…) | Le tri par sélection affichait 14 495 comparaisons au lieu de 1 999 000 pour n = 2 000, d'où la conclusion erronée qu'il était sensible au désordre | Comptage centralisé dans `TableauInstrumente` |
-| « Smoothsort » sans tas de Leonardo, terminé par un tri par insertion | Comportement quadratique | Vrai smoothsort de Dijkstra |
-| « Timsort » sans détection des séquences existantes, insertions sur des tranches qui se chevauchent | 2,5 fois plus de comparaisons que le tri fusion, aucune adaptativité | Implémentation fidèle à OpenJDK, vérifiée par le nombre de comparaisons |
-| Tri par insertion qui copiait le tableau à chaque étape, même sans visualisation | 400 Mo pour n = 10 000, temps faussés | Visualisation par trace d'opérations |
-| Visualisation du tri fusion et de Timsort qui effaçait ses états à chaque appel récursif | Animation incohérente | Rejeu d'une trace unique |
-| Introsort : profondeur limite en logarithme népérien, pas d'insertion finale | Bascule trop précoce vers le tas | 2·log₂ n, puis insertion sur les partitions de 16 éléments au plus |
-| Générateurs produisant des doublons ; « début » et « fin » mêlaient position et quantité de désordre (15 contre 99 inversions pour le même pourcentage) | Effets de la répartition mal interprétés | Permutations, trois paramètres indépendants, mesures de désordre calculées |
-| 50 répétitions sur le **même** tableau, sans chauffe de la JVM | La dispersion ne mesurait que le bruit du chronomètre | 20 tableaux différents, chauffe, médiane |
-| Tests limités au nom des algorithmes et des générateurs | Aucune de ces erreurs n'était détectée | 39 tests JUnit |
-
----
-
-*Projet réalisé par Christopher Bird, Quentin Rondeau et Matisse Senechal (Université de Caen Normandie).*

@@ -2,8 +2,6 @@ package ComparaisonTri.modele.algosTris;
 
 /**
  * Famille (principe de fonctionnement) d'un algorithme de tri.
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public enum Famille {
 

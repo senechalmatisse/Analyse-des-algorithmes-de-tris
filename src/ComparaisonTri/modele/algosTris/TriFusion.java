@@ -14,7 +14,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriFusion extends TriImplementation {
 
@@ -23,7 +22,7 @@ public class TriFusion extends TriImplementation {
                 .stable(true).enPlace(false).adaptatif(false)
                 .complexites("O(n log n)", "O(n log n)", "O(n log n)")
                 .memoire("O(n)")
-                .description("Divise en deux moities, trie recursivement, puis fusionne."));
+                .description("Coupe le tableau en deux moiti\u00e9s, trie chacune (r\u00e9cursivement), puis fusionne les deux moiti\u00e9s tri\u00e9es. Toujours en O(n log n) et stable, mais il a besoin d'un tableau auxiliaire."));
     }
 
     @Override

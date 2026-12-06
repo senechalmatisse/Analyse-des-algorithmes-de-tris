@@ -19,8 +19,6 @@ import java.util.Arrays;
  *   <li><b>Ham</b> : nombre d'elements qui ne sont pas a leur place finale ;</li>
  *   <li><b>Max</b> : plus grande distance entre la position d'un element et sa place finale.</li>
  * </ul>
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public final class MesuresDesordre {
 

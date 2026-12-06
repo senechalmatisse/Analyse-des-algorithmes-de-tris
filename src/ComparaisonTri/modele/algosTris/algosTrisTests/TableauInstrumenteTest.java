@@ -14,8 +14,6 @@ import ComparaisonTri.modele.instrumentation.TraceOperations;
 
 /**
  * Tests du tableau instrumente : chaque operation doit etre comptee exactement une fois.
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TableauInstrumenteTest {
 

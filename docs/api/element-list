@@ -1,6 +1,9 @@
 ComparaisonTri.controleur
+ComparaisonTri.controleur.application
 ComparaisonTri.modele.algosTris
 ComparaisonTri.modele.algosTris.algosTrisTests
+ComparaisonTri.modele.application
+ComparaisonTri.modele.application.applicationTests
 ComparaisonTri.modele.donnees
 ComparaisonTri.modele.generateur
 ComparaisonTri.modele.generateur.generateurTests
@@ -13,7 +16,10 @@ ComparaisonTri.modele.generateur.intervalles.generateurAlterne
 ComparaisonTri.modele.generateur.intervalles.generateurDecroissant
 ComparaisonTri.modele.generateur.intervalles.generateurMelange
 ComparaisonTri.modele.instrumentation
+ComparaisonTri.routeur
 ComparaisonTri.vue
+ComparaisonTri.vue.application
+ComparaisonTri.vue.application.graphiques
 Execution
 Execution.AvecInterface
 Execution.Experimentation

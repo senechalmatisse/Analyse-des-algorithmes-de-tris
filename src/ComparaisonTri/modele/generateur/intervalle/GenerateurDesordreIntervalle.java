@@ -9,7 +9,6 @@ import ComparaisonTri.modele.generateur.RepartitionDesordre;
  * situe au debut, au milieu ou a la fin du tableau.
  *
  * @see GenerateurImpl
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public abstract class GenerateurDesordreIntervalle extends GenerateurImpl {
 

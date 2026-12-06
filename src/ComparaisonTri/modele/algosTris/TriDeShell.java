@@ -18,7 +18,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriDeShell extends TriImplementation {
 
@@ -28,7 +27,7 @@ public class TriDeShell extends TriImplementation {
         super(FicheAlgorithme.de("Tri de Shell", Famille.INSERTION)
                 .stable(false).adaptatif(true)
                 .complexites("O(n log n)", "~O(n^1,25) (empirique)", "inconnue (suite de Ciura)")
-                .description("Tris par insertion d'elements distants de h, h decroissant (suite de Ciura)."));
+                .description("Tri par insertion appliqu\u00e9 d'abord \u00e0 des \u00e9l\u00e9ments \u00e9loign\u00e9s (\u00e9cart h), puis \u00e0 des \u00e9l\u00e9ments de plus en plus proches (suite de Ciura). Les grands d\u00e9placements se font en peu d'op\u00e9rations."));
     }
 
     /**

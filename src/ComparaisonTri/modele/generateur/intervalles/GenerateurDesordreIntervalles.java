@@ -9,7 +9,6 @@ import ComparaisonTri.modele.generateur.RepartitionDesordre;
  * regulierement espaces dans le tableau. La repartition passee en parametre est ignoree.
  *
  * @see GenerateurImpl
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public abstract class GenerateurDesordreIntervalles extends GenerateurImpl {
 

@@ -14,7 +14,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class PigeonholeSort extends TriImplementation {
 
@@ -26,7 +25,7 @@ public class PigeonholeSort extends TriImplementation {
                 .stable(true).enPlace(false).adaptatif(false).comparatif(false)
                 .complexites("O(n + k)", "O(n + k)", "O(n + k)")
                 .memoire("O(n + k)")
-                .description("Un casier par valeur entre min et max ; k = etendue des valeurs."));
+                .description("Pr\u00e9pare une case par valeur possible (entre le minimum et le maximum), y d\u00e9pose chaque \u00e9l\u00e9ment, puis relit les cases dans l'ordre. Il ne compare jamais deux \u00e9l\u00e9ments, mais sa m\u00e9moire d\u00e9pend de l'\u00e9tendue k des valeurs."));
     }
 
     @Override

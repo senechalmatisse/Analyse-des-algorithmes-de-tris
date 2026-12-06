@@ -8,7 +8,6 @@ import ComparaisonTri.modele.generateur.intervalles.GenerateurDesordreIntervalle
  * Plusieurs intervalles de desordre regulierement espaces ; les elements de chaque intervalle sont melanges (aucun ne reste a sa place).
  *
  * @see GenerateurDesordreIntervalles
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class GenerateurDesordreIntervallesMel extends GenerateurDesordreIntervalles {
 

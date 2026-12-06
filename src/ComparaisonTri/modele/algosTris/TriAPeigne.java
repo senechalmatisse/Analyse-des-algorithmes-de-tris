@@ -9,7 +9,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * Quand l'intervalle vaut 1, c'est un tri a bulles qui s'arrete des qu'une passe n'echange rien.</i>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriAPeigne extends TriImplementation {
 
@@ -20,7 +19,7 @@ public class TriAPeigne extends TriImplementation {
         super(FicheAlgorithme.de("Tri \u00e0 peigne", Famille.ECHANGES)
                 .stable(false).adaptatif(false)
                 .complexites("O(n log n)", "~O(n log n) (empirique)", "O(n^2)")
-                .description("Tri a bulles avec un intervalle de comparaison divise par 1,3 a chaque passe."));
+                .description("Tri \u00e0 bulles qui compare d'abord des \u00e9l\u00e9ments \u00e9loign\u00e9s, puis de plus en plus proches (l'\u00e9cart est divis\u00e9 par 1,3 \u00e0 chaque passage). Les petits \u00e9l\u00e9ments situ\u00e9s \u00e0 la fin sont ainsi ramen\u00e9s tr\u00e8s vite vers le d\u00e9but."));
     }
 
     @Override

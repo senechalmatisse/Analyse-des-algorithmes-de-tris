@@ -28,8 +28,6 @@ import ComparaisonTri.modele.generateur.MesuresDesordre;
  * {@value #FICHIER_RESULTATS_JSON} (toutes les executions) et {@value #FICHIER_RESULTATS_MOYENS_JSON}
  * (moyennes), lus par les vues Python.
  * </p>
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public abstract class ExecProgrammeAbs {
 

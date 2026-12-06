@@ -1,5 +1,7 @@
 package ComparaisonTri.vue;
 
+import ComparaisonTri.modele.instrumentation.LecteurTrace;
+
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -26,19 +28,18 @@ import ComparaisonTri.modele.instrumentation.Observateur;
  * </ul>
  *
  * @see JPanel
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class AffichageTableau extends JPanel {
 
     private static final long serialVersionUID = 1L;
 
-    static final Color FOND = new Color(0xFC, 0xFC, 0xFB);
-    static final Color BARRE = new Color(0x5B, 0x6B, 0x7F);
-    static final Color COMPARAISON = new Color(0xE8, 0xA3, 0x17);
-    static final Color ECRITURE = new Color(0xD6, 0x45, 0x45);
-    static final Color LECTURE = new Color(0x7F, 0xB3, 0xE0);
-    static final Color TRIE = new Color(0x3C, 0x9D, 0x5D);
-    static final Color TEXTE = new Color(0x22, 0x22, 0x22);
+    public static final Color FOND = new Color(0xFC, 0xFC, 0xFB);
+    public static final Color BARRE = new Color(0x5B, 0x6B, 0x7F);
+    public static final Color COMPARAISON = new Color(0xE8, 0xA3, 0x17);
+    public static final Color ECRITURE = new Color(0xD6, 0x45, 0x45);
+    public static final Color LECTURE = new Color(0x7F, 0xB3, 0xE0);
+    public static final Color TRIE = new Color(0x3C, 0x9D, 0x5D);
+    public static final Color TEXTE = new Color(0x22, 0x22, 0x22);
 
     /** Nombre maximal d'operations recentes mises en evidence. */
     private static final int MARQUES_MAX = 48;
@@ -177,7 +178,10 @@ public class AffichageTableau extends JPanel {
         }
 
         // Compteurs
-        NumberFormat format = NumberFormat.getIntegerInstance(Locale.FRANCE);
+        // espace insecable classique (certaines polices n'ont pas l'espace fine des versions recentes de Java)
+        java.text.DecimalFormatSymbols symboles = java.text.DecimalFormatSymbols.getInstance(Locale.FRANCE);
+        symboles.setGroupingSeparator('\u00a0');
+        NumberFormat format = new java.text.DecimalFormat("#,##0", symboles);
         g.setColor(TEXTE);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
         FontMetrics fm = g.getFontMetrics();
@@ -195,7 +199,17 @@ public class AffichageTableau extends JPanel {
             g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 15));
             FontMetrics fmTitre = g.getFontMetrics();
             g.setColor(TEXTE);
-            g.drawString(titre, largeur - margeDroite - fmTitre.stringWidth(titre), 8 + fmTitre.getAscent());
+            int xTitre = largeur - margeDroite - fmTitre.stringWidth(titre);
+            int yTitre = 8 + fmTitre.getAscent();
+            // panneau etroit (mode duel) : le titre descend d'une ligne pour ne pas chevaucher les compteurs
+            if (margeGauche + fm.stringWidth(ligne1) + 20 > xTitre) {
+                yTitre += fm.getHeight();
+                if (margeGauche + fm.stringWidth(ligne2) + 20 > xTitre) {
+                    xTitre = Math.max(margeGauche, xTitre);
+                    yTitre += fm.getHeight();
+                }
+            }
+            g.drawString(titre, xTitre, yTitre);
         }
 
         // Ligne de base

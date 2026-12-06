@@ -8,7 +8,6 @@ import Execution.ExecProgrammeAbs;
  * l'interface, sauf s'ils sont passes en ligne de commande.
  *
  * @see ExecProgrammeAbs
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class ExecProgramme extends ExecProgrammeAbs {
 

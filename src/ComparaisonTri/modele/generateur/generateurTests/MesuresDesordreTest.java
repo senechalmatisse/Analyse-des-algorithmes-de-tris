@@ -10,8 +10,6 @@ import ComparaisonTri.modele.generateur.MesuresDesordre;
 
 /**
  * Tests des mesures de desordre sur des exemples calcules a la main.
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class MesuresDesordreTest {
 

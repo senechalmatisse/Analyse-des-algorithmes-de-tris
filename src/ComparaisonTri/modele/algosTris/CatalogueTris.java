@@ -13,8 +13,6 @@ import java.util.Locale;
  * Auparavant, la liste etait recopiee dans six fichiers (Java, Python et shell) ; il suffit
  * desormais d'ajouter un algorithme ici pour qu'il soit teste, mesure et visualisable.
  * </p>
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public final class CatalogueTris {
 

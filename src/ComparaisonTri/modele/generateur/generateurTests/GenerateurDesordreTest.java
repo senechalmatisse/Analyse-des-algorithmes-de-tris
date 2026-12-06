@@ -21,8 +21,6 @@ import ComparaisonTri.modele.generateur.intervalles.generateurMelange.Generateur
 
 /**
  * Tests du generateur de desordre : permutation, quantite, repartition, reproductibilite.
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class GenerateurDesordreTest {
 

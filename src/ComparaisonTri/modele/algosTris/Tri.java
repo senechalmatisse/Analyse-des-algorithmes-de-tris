@@ -13,8 +13,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * algorithmes. Les compteurs du dernier tri effectue restent disponibles via
  * {@link #getDerniersCompteurs()}.
  * </p>
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public interface Tri {
 

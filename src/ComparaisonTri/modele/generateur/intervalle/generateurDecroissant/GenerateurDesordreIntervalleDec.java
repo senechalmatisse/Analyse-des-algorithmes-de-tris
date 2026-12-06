@@ -7,7 +7,6 @@ import ComparaisonTri.modele.generateur.intervalle.GenerateurDesordreIntervalle;
  * Un seul intervalle de desordre (debut, milieu ou fin) ; les elements de l'intervalle sont ranges en ordre decroissant.
  *
  * @see GenerateurDesordreIntervalle
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class GenerateurDesordreIntervalleDec extends GenerateurDesordreIntervalle {
 

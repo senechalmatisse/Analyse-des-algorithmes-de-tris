@@ -14,7 +14,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriRadixLSD extends TriImplementation {
 
@@ -25,7 +24,7 @@ public class TriRadixLSD extends TriImplementation {
                 .stable(true).enPlace(false).adaptatif(false).comparatif(false)
                 .complexites("O(d (n + b))", "O(d (n + b))", "O(d (n + b))")
                 .memoire("O(n + b)")
-                .description("Tris par denombrement successifs sur chaque octet (b = 256), du poids faible au poids fort."));
+                .description("Trie les nombres octet par octet, du poids faible au poids fort, par d\u00e9nombrement (256 cases). Il ne compare jamais deux \u00e9l\u00e9ments : son co\u00fbt ne d\u00e9pend pas du d\u00e9sordre."));
     }
 
     @Override

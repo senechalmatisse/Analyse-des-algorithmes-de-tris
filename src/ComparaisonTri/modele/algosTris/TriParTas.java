@@ -11,7 +11,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * plus rapide a trier (la construction du tas detruit l'ordre existant).</p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriParTas extends TriImplementation {
 
@@ -19,7 +18,7 @@ public class TriParTas extends TriImplementation {
         super(FicheAlgorithme.de("Tri par tas", Famille.SELECTION)
                 .stable(false).adaptatif(false)
                 .complexites("O(n log n)", "O(n log n)", "O(n log n)")
-                .description("Construit un tas-max puis extrait repetitivement le maximum."));
+                .description("Range les \u00e9l\u00e9ments dans un tas (arbre o\u00f9 chaque parent est plus grand que ses enfants), puis retire le maximum n fois. Toujours en O(n log n), mais il ne profite pas d'un tableau presque tri\u00e9."));
     }
 
     @Override

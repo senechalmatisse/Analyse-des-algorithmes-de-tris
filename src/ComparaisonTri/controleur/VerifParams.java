@@ -29,8 +29,6 @@ import ComparaisonTri.modele.generateur.intervalles.generateurMelange.Generateur
  *   <li>graine (facultatif) : entier, pour reproduire exactement un tableau ;</li>
  *   <li>nombreZones (facultatif) : nombre d'intervalles pour la repartition {@code zones}.</li>
  * </ul>
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class VerifParams {
 

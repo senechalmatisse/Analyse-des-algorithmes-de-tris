@@ -13,7 +13,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriABulles extends TriImplementation {
 
@@ -21,7 +20,7 @@ public class TriABulles extends TriImplementation {
         super(FicheAlgorithme.de("Tri \u00e0 bulles", Famille.ECHANGES)
                 .stable(true).adaptatif(true).quadratique(true)
                 .complexites("O(n)", "O(n^2)", "O(n^2)")
-                .description("Permute les voisins mal ordonnes ; les grands elements remontent comme des bulles."));
+                .description("Parcourt le tableau en \u00e9changeant chaque paire de voisins mal rang\u00e9s : \u00e0 chaque passage, le plus grand \u00e9l\u00e9ment restant \u00ab remonte \u00bb \u00e0 sa place, comme une bulle. Il s'arr\u00eate d\u00e8s qu'un passage ne fait aucun \u00e9change, ce qui le rend rapide sur un tableau d\u00e9j\u00e0 tri\u00e9, mais tr\u00e8s lent sinon."));
     }
 
     @Override

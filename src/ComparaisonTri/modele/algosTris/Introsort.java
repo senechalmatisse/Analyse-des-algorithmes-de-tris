@@ -14,7 +14,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class Introsort extends TriImplementation {
 
@@ -26,7 +25,7 @@ public class Introsort extends TriImplementation {
                 .stable(false).adaptatif(false)
                 .complexites("O(n log n)", "O(n log n)", "O(n log n)")
                 .memoire("O(log n)")
-                .description("Quicksort mediane de 3, bascule sur le tas si la recursion est trop profonde, insertion a la fin."));
+                .description("Tri rapide (m\u00e9diane de 3) qui passe au tri par tas si la r\u00e9cursion devient trop profonde, et finit par un tri par insertion sur les petits morceaux. C'est le principe du tri de la biblioth\u00e8que standard C++."));
     }
 
     @Override

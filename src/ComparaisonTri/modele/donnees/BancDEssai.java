@@ -20,8 +20,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  *       mediane, plus robuste que la moyenne aux interruptions du systeme.</li>
  * </ul>
  * <p>Les compteurs (comparaisons, acces) sont deterministes : une seule execution suffit.</p>
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public final class BancDEssai {
 

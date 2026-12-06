@@ -10,7 +10,6 @@ package ComparaisonTri.modele.generateur;
  * </pre>
  *
  * @see GenerateurImpl
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class GenerateurDesordre extends GenerateurImpl {
 

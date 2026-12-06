@@ -9,7 +9,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * d'une meme phase sont independantes : l'algorithme est concu pour les machines paralleles.</i>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriPairImpair extends TriImplementation {
 
@@ -17,7 +16,7 @@ public class TriPairImpair extends TriImplementation {
         super(FicheAlgorithme.de("Tri pair-impair", Famille.ECHANGES)
                 .stable(true).adaptatif(true).quadratique(true)
                 .complexites("O(n)", "O(n^2)", "O(n^2)")
-                .description("Phases alternees de comparaisons (impair, pair) puis (pair, impair)."));
+                .description("Compare alternativement les paires de voisins (impair, pair) puis (pair, impair) et les \u00e9change si besoin. Con\u00e7u pour les machines parall\u00e8les, il reste quadratique sur un ordinateur ordinaire."));
     }
 
     @Override

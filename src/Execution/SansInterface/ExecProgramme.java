@@ -8,7 +8,6 @@ import Execution.ExecProgrammeAbs;
  * <p>Usage : {@code generateur taille desordre repartition [graine] [nombreZones]}</p>
  *
  * @see ExecProgrammeAbs
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class ExecProgramme extends ExecProgrammeAbs {
 

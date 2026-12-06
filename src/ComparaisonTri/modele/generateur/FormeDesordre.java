@@ -5,8 +5,6 @@ import java.util.Locale;
 
 /**
  * Forme du desordre : maniere dont les elements selectionnes sont permutes entre eux.
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public enum FormeDesordre {
 
@@ -45,6 +43,22 @@ public enum FormeDesordre {
     /** @return le nom complet. */
     public String getNom() {
         return nom;
+    }
+
+    /** @return le libelle en francais (accentue), pour l'affichage. */
+    public String getLibelle() {
+        switch (this) {
+            case MELANGE:
+                return "m\u00e9lange";
+            case DECROISSANT:
+                return "ordre d\u00e9croissant";
+            case ALTERNE:
+                return "alternance";
+            case LOCAL:
+                return "perturbation locale";
+            default:
+                return "\u00e9l\u00e9ments ext\u00e9rieurs";
+        }
     }
 
     /**

@@ -84,9 +84,9 @@ class ComparaisonAlgorithmes:
         ax.set_yticklabels([NOMS.get(a, a) for a in algorithmes])
         ax.invert_yaxis()
         ax.grid(axis="y", visible=False)
-        ax.set_xlabel(MESURES.get(mesure, mesure) + (" — échelle logarithmique" if echelle_log else ""))
+        ax.set_xlabel(MESURES.get(mesure, mesure) + (" - échelle logarithmique" if echelle_log else ""))
         nombre = donnees.get("executions", "?")
-        ax.set_title(f"{MESURES.get(mesure, mesure)} — moyenne sur {nombre} tableaux\n{description_generateur(donnees)}",
+        ax.set_title(f"{MESURES.get(mesure, mesure)} - moyenne sur {nombre} tableaux\n{description_generateur(donnees)}",
                      loc="left", fontsize=11)
         fig.tight_layout()
 

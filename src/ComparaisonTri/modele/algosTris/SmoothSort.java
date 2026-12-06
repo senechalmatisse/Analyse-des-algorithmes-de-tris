@@ -15,7 +15,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class SmoothSort extends TriImplementation {
 
@@ -31,7 +30,7 @@ public class SmoothSort extends TriImplementation {
         super(FicheAlgorithme.de("Smoothsort", Famille.SELECTION)
                 .stable(false).adaptatif(true)
                 .complexites("O(n)", "O(n log n)", "O(n log n)")
-                .description("Tri par tas sur une foret de tas de Leonardo : lineaire si le tableau est deja trie."));
+                .description("Tri par tas invent\u00e9 par Dijkstra, qui utilise une for\u00eat de tas de Leonardo. Il est aussi rapide que le tri par tas dans le pire cas, et devient presque lin\u00e9aire quand le tableau est d\u00e9j\u00e0 tri\u00e9."));
     }
 
     @Override

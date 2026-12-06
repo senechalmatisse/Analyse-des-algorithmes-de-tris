@@ -17,7 +17,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TimSort extends TriImplementation {
 
@@ -32,7 +31,7 @@ public class TimSort extends TriImplementation {
                 .stable(true).enPlace(false).adaptatif(true)
                 .complexites("O(n)", "O(n log n)", "O(n log n)")
                 .memoire("O(n)")
-                .description("Fusion de sequences naturelles (croissantes ou decroissantes) avec mode galop."));
+                .description("Tri hybride utilis\u00e9 par Java et Python : il rep\u00e8re les s\u00e9quences d\u00e9j\u00e0 rang\u00e9es (croissantes ou d\u00e9croissantes), les allonge par insertion, puis les fusionne avec un \u00ab mode galop \u00bb. Tr\u00e8s efficace sur des donn\u00e9es r\u00e9elles, souvent partiellement tri\u00e9es."));
     }
 
     @Override

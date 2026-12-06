@@ -48,9 +48,9 @@ fi
 
 mkdir -p "${V_Vc_Class_Path}"
 
-# 1. Programme (sans les tests)
+# 1. Programme (sans les tests) ; JUnit sert aussi a l'ecran "Verifier" de l'application
 find ComparaisonTri Execution -name '*.java' ! -path '*Tests/*' ! -name 'ExecTest.java' > "${V_Vc_Liste_Sources}"
-compiler "${V_Vc_Json_Simple_Path}" "${V_Vc_Liste_Sources}"
+compiler "${V_Vc_Json_Simple_Path}${V_Vc_Separateur}${V_Vc_Junit_Path}" "${V_Vc_Liste_Sources}"
 V_N_Code_Retour=$?
 if [ "${V_N_Code_Retour}" -ne "0" ]; then
   echo "Erreur de compilation du programme." >&2

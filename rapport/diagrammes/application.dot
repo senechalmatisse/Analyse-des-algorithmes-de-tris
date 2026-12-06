@@ -1,0 +1,39 @@
+digraph application {
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=11, nodesep=0.45, ranksep=0.5, bgcolor="white", pad=0.2, newrank=true];
+  node  [shape=box, style="rounded,filled", fillcolor="#f4f7fb", color="#9db3cf", fontname="DejaVu Sans", fontsize=10, margin="0.12,0.06"];
+  edge  [color="#7a8797", arrowsize=0.7, fontname="DejaVu Sans", fontsize=8.5, fontcolor="#555555"];
+
+  exec [label="Execution.Application\n(AnalyseDesTris.jar)"];
+
+  subgraph cluster_vue { label="Vue : vue.application (Swing)"; color="#c9d3df"; fontcolor="#333333";
+    fen    [label="FenetreApplication, BarreLaterale"];
+    ecrans [label="7 ecrans : Accueil, Comparer, Voir un tri,\nExperimenter, Resultats, Algorithmes, Verifier", fillcolor="#e3eefb", color="#257de0"];
+    graphs [label="graphiques : GraphiqueBarres,\nGraphiqueCourbes, ApercuTableau"];
+    fen -> ecrans [arrowhead=none, style=dotted];
+    ecrans -> graphs [arrowhead=none, style=dotted];
+  }
+  subgraph cluster_ctrl { label="Controleur : controleur.application"; labelloc="b"; color="#c9d3df"; fontcolor="#333333";
+    ctrl  [label="un controleur par ecran\n(ControleurComparaison, ...)", fillcolor="#e3eefb", color="#257de0"];
+    tache [label="TacheDeFond : calcul en arriere-plan,\navancement, annulation"];
+  }
+  routeur [label="Routeur : routeur\nRoute, Routeur, Destination"];
+  subgraph cluster_modele { label="Modele : modele.application"; color="#c9d3df"; fontcolor="#333333";
+    modeles  [label="modeles observables\nModeleComparaison, ModeleVisualisation,\nModeleExperience, ModeleResultats, ModeleTests", fillcolor="#e3eefb", color="#257de0"];
+    services [label="services\nServiceComparaison, ServiceCampagne,\nServiceTests, ServicePython, DonneesCampagne"];
+  }
+  noyau [label="noyau du modele : algosTris, generateur,\ninstrumentation, donnees"];
+
+  { rank=same; fen; routeur; }
+  { rank=same; ecrans; ctrl; }
+  { rank=same; modeles; services; }
+
+  exec -> ctrl [label="assemble"];
+  ecrans -> ctrl [label="actions de l'utilisateur"];
+  ctrl -> routeur [label="demande un ecran"];
+  routeur -> fen [label="affiche"];
+  ctrl -> modeles [label="modifie"];
+  ctrl -> tache [label="  lance  "];
+  tache -> services [label="appelle"];
+  services -> noyau;
+  modeles -> ecrans [label="notifie (observateur)", style=dashed];
+}

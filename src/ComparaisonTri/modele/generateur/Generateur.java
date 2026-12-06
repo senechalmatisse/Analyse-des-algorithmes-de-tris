@@ -15,8 +15,6 @@ import java.util.List;
  *       (melange, ordre decroissant, alternance, petits deplacements locaux, elements etrangers).</li>
  * </ul>
  * <p>Le tableau genere est toujours une permutation de 0, 1, ..., n-1 (pas de doublons).</p>
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public interface Generateur {
 

@@ -14,7 +14,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  *
  * @see Quicksort
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class QuicksortMedianeDe3 extends TriImplementation {
 
@@ -23,7 +22,7 @@ public class QuicksortMedianeDe3 extends TriImplementation {
                 .stable(false).adaptatif(false)
                 .complexites("O(n log n)", "O(n log n)", "O(n^2) (rare)")
                 .memoire("O(log n)")
-                .description("Pivot = mediane de (premier, milieu, dernier), partition de Hoare."));
+                .description("Tri rapide dont le pivot est la m\u00e9diane du premier, du milieu et du dernier \u00e9l\u00e9ment : ce choix \u00e9vite le pire cas sur un tableau tri\u00e9 ou invers\u00e9."));
     }
 
     @Override

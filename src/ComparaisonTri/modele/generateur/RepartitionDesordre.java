@@ -5,8 +5,6 @@ import java.util.Locale;
 
 /**
  * Repartition du desordre : positions du tableau touchees par le desordre.
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public enum RepartitionDesordre {
 
@@ -34,6 +32,22 @@ public enum RepartitionDesordre {
     /** @return le code (debut, milieu, fin, zones, uniforme). */
     public String getCode() {
         return code;
+    }
+
+    /** @return le libelle en francais (accentue), pour l'affichage. */
+    public String getLibelle() {
+        switch (this) {
+            case DEBUT:
+                return "au d\u00e9but";
+            case MILIEU:
+                return "au milieu";
+            case FIN:
+                return "\u00e0 la fin";
+            case ZONES:
+                return "par zones";
+            default:
+                return "partout";
+        }
     }
 
     /** @return vrai si le desordre est concentre dans un seul intervalle. */

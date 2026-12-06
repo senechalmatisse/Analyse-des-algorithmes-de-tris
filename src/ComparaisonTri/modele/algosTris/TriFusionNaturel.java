@@ -13,7 +13,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriFusionNaturel extends TriImplementation {
 
@@ -22,7 +21,7 @@ public class TriFusionNaturel extends TriImplementation {
                 .stable(true).enPlace(false).adaptatif(true)
                 .complexites("O(n)", "O(n log n)", "O(n log n)")
                 .memoire("O(n)")
-                .description("Detecte les sequences croissantes existantes puis les fusionne deux a deux."));
+                .description("Rep\u00e8re les s\u00e9quences d\u00e9j\u00e0 croissantes du tableau puis les fusionne deux \u00e0 deux. Moins il y a de s\u00e9quences, moins il y a de travail : il profite du d\u00e9sordre faible."));
     }
 
     @Override

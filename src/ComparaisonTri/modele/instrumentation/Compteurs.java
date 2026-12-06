@@ -14,8 +14,6 @@ package ComparaisonTri.modele.instrumentation;
  *       (tampon du tri fusion, casiers, compteurs du tri par base...).</li>
  * </ul>
  * Un echange compte pour 2 lectures et 2 ecritures.
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public final class Compteurs {
 

@@ -7,6 +7,7 @@ digraph architecture {
     sans [label="SansInterface.ExecProgramme\nAvecInterface.ExecProgramme"];
     exp  [label="Experimentation.ExecProgramme\n(campagne)"];
     cat  [label="Catalogue\nExecTest (JUnit)"];
+    appli [label="Application\n(application graphique, MVC-R)", fillcolor="#e3eefb", color="#257de0"];
   }
   subgraph cluster_ctrl { label="controleur"; color="#c9d3df"; fontcolor="#333333";
     verif [label="VerifParams"];
@@ -15,17 +16,21 @@ digraph architecture {
     gen   [label="generateur\nGenerateurDesordre, MesuresDesordre"];
     banc  [label="donnees\nBancDEssai, ResultatMesure"];
     algos [label="algosTris\nCatalogueTris, Tri, 20 algorithmes"];
-    instr [label="instrumentation\nTableauInstrumente, Compteurs,\nObservateur, TraceOperations", fillcolor="#e3eefb", color="#257de0"];
+    instr [label="instrumentation\nTableauInstrumente, Compteurs,\nObservateur, TraceOperations,\nLecteurTrace", fillcolor="#e3eefb", color="#257de0"];
+    mapp  [label="application\nmodeles observables et services\n(comparaison, campagne, tests)"];
   }
   subgraph cluster_vue { label="vue"; color="#c9d3df"; fontcolor="#333333";
-    swing [label="Java / Swing\nFenetreVisualisation, LecteurTrace,\nAffichageTableau, BoutonGUI, SonTri"];
+    swing [label="Java / Swing\nvue.application (7 ecrans),\nFenetreVisualisation, AffichageTableau,\nBoutonGUI, SonTri"];
     py    [label="Python\nFenetrePrincipale, FenetreResultats,\nComparaisonAlgorithmes, EcartType,\nExperimentation, AnalyseExperimentale"];
   }
   json [label="resultats*.json", shape=note, fillcolor="#ffffff"];
   csv  [label="campagne.csv", shape=note, fillcolor="#ffffff"];
 
-  sans -> verif; exp -> gen; verif -> gen; sans -> banc; exp -> banc; banc -> algos; algos -> instr;
-  cat -> algos; sans -> json [label="ecrit"]; exp -> csv [label="ecrit"];
-  swing -> algos; swing -> instr [label="trace"]; py -> json [label="lit"]; py -> csv [label="lit"];
+  sans -> verif; verif -> gen; sans -> banc; banc -> algos; algos -> instr;
+  cat -> algos; sans -> json [label="ecrit"];
+  exp -> mapp [label="ServiceCampagne"]; appli -> mapp [label="controleurs"];
+  mapp -> gen; mapp -> banc; mapp -> csv [label="ecrit, lit"];
+  appli -> swing [label="affiche"];
+  swing -> instr [label="trace"]; py -> json [label="lit"]; py -> csv [label="lit"];
   py -> sans [label="lance", style=dashed]; py -> swing [label="lance", style=dashed];
 }

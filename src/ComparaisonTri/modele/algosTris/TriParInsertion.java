@@ -13,7 +13,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriParInsertion extends TriImplementation {
 
@@ -21,7 +20,7 @@ public class TriParInsertion extends TriImplementation {
         super(FicheAlgorithme.de("Tri par insertion", Famille.INSERTION)
                 .stable(true).adaptatif(true).quadratique(true)
                 .complexites("O(n)", "O(n^2)", "O(n^2)")
-                .description("Insere chaque element dans la partie triee ; cout O(n + inversions)."));
+                .description("Prend les \u00e9l\u00e9ments un par un et ins\u00e8re chacun \u00e0 sa place dans la partie d\u00e9j\u00e0 tri\u00e9e, comme on range des cartes dans sa main. Son co\u00fbt d\u00e9pend directement du d\u00e9sordre : il est excellent sur un tableau presque tri\u00e9."));
     }
 
     @Override

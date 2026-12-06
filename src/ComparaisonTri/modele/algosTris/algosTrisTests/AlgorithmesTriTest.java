@@ -27,14 +27,12 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
 
 /**
  * Tests de tous les algorithmes du catalogue : correction, stabilite, compteurs.
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class AlgorithmesTriTest {
 
     private static final long GRAINE = 20240329L;
 
-    // ------------------------------------------------------------------ outils
+    // outils
 
     private static int[] aleatoire(Random r, int n, int borne) {
         int[] t = new int[n];
@@ -71,7 +69,7 @@ public class AlgorithmesTriTest {
         return tri.getDerniersCompteurs();
     }
 
-    // ------------------------------------------------------------------ correction
+    // correction
 
     @Test
     public void casLimites() {
@@ -164,7 +162,7 @@ public class AlgorithmesTriTest {
         }
     }
 
-    // ------------------------------------------------------------------ stabilite
+    // stabilite
 
     /** Valeur = cle (bits de poids fort) + indice d'origine (16 bits de poids faible). */
     private static int[] entreeStabilite(Random r, int n, int nombreCles) {
@@ -224,7 +222,7 @@ public class AlgorithmesTriTest {
         }
     }
 
-    // ------------------------------------------------------------------ compteurs
+    // compteurs
 
     @Test
     public void timsortFaitExactementLesComparaisonsDuJdk() {
@@ -340,7 +338,7 @@ public class AlgorithmesTriTest {
         assertTrue(compter(CatalogueTris.creer("QuicksortMedianeDe3"), trie).getComparaisons() < 20L * n);
     }
 
-    // ------------------------------------------------------------------ catalogue
+    // catalogue
 
     @Test
     public void catalogueCompletEtNomsUniques() {

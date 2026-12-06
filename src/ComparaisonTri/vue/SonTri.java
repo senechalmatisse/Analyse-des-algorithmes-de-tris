@@ -16,8 +16,6 @@ import javax.sound.sampled.SourceDataLine;
  * machine n'a pas de sortie audio, {@link #creer()} renvoie {@code null} et la case "Son" est
  * simplement desactivee.
  * </p>
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public final class SonTri {
 

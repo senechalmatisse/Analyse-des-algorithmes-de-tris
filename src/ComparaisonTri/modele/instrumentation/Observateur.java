@@ -6,8 +6,6 @@ package ComparaisonTri.modele.instrumentation;
  * Utilise par la visualisation : l'algorithme s'execute une seule fois, chaque operation est
  * enregistree (voir {@link TraceOperations}) puis rejouee pas a pas, en avant comme en arriere.
  * </p>
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public interface Observateur {
 

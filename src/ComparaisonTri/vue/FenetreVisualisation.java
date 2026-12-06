@@ -17,8 +17,7 @@ import ComparaisonTri.controleur.VerifParams;
 import ComparaisonTri.modele.algosTris.CatalogueTris;
 import ComparaisonTri.modele.algosTris.Tri;
 import ComparaisonTri.modele.generateur.Generateur;
-import ComparaisonTri.modele.instrumentation.TableauInstrumente;
-import ComparaisonTri.modele.instrumentation.TraceOperations;
+import ComparaisonTri.modele.instrumentation.LecteurTrace;
 
 /**
  * Fenetre de visualisation d'un algorithme de tri applique a un tableau genere.
@@ -34,12 +33,10 @@ import ComparaisonTri.modele.instrumentation.TraceOperations;
  *   <li>{@code --film} : enregistre une suite d'images (a assembler par exemple avec ffmpeg).</li>
  * </ul>
  * <p>
- * L'algorithme est execute une seule fois sur un {@link TableauInstrumente} qui enregistre chaque
+ * L'algorithme est execute une seule fois sur un {@link ComparaisonTri.modele.instrumentation.TableauInstrumente} qui enregistre chaque
  * operation ; la fenetre rejoue ensuite cette trace. Une taille de quelques centaines d'elements
  * donne la visualisation la plus lisible.
  * </p>
- *
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class FenetreVisualisation {
 
@@ -124,19 +121,14 @@ public class FenetreVisualisation {
     }
 
     /**
-     * Execute le tri en enregistrant chaque operation.
+     * Execute le tri en enregistrant chaque operation (voir {@link LecteurTrace#enregistrer}).
      *
      * @param generateur le generateur du tableau.
      * @param tri        l'algorithme.
      * @return le lecteur pret a rejouer le tri.
      */
     public static LecteurTrace enregistrer(Generateur generateur, Tri tri) {
-        int[] initial = generateur.getTableau();
-        TableauInstrumente tableau = new TableauInstrumente(initial);
-        TraceOperations trace = new TraceOperations();
-        tableau.setObservateur(trace);
-        tri.trier(tableau);
-        return new LecteurTrace(initial, trace);
+        return LecteurTrace.enregistrer(generateur, tri);
     }
 
     private static String titre(Tri tri, Generateur g) {

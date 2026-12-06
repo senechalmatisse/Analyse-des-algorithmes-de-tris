@@ -13,7 +13,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriCycle extends TriImplementation {
 
@@ -21,7 +20,7 @@ public class TriCycle extends TriImplementation {
         super(FicheAlgorithme.de("Tri par cycles", Famille.SELECTION)
                 .stable(false).adaptatif(false).quadratique(true)
                 .complexites("O(n^2)", "O(n^2)", "O(n^2)")
-                .description("Ecrit chaque element directement a sa place finale : nombre d'ecritures minimal."));
+                .description("Place chaque \u00e9l\u00e9ment directement \u00e0 sa position finale en suivant les \u00ab cycles \u00bb de la permutation. Il \u00e9crit le moins possible dans le tableau, au prix de tr\u00e8s nombreuses comparaisons."));
     }
 
     @Override

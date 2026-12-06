@@ -10,7 +10,6 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * <p>Les bornes sont ramenees a la position du dernier echange de chaque passage.</p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriCocktail extends TriImplementation {
 
@@ -18,7 +17,7 @@ public class TriCocktail extends TriImplementation {
         super(FicheAlgorithme.de("Tri cocktail", Famille.ECHANGES)
                 .stable(true).adaptatif(true).quadratique(true)
                 .complexites("O(n)", "O(n^2)", "O(n^2)")
-                .description("Tri a bulles bidirectionnel : alterne passages montants et descendants."));
+                .description("Variante du tri \u00e0 bulles qui alterne un passage de gauche \u00e0 droite et un passage de droite \u00e0 gauche. Les petits \u00e9l\u00e9ments situ\u00e9s \u00e0 la fin remontent ainsi beaucoup plus vite qu'avec le tri \u00e0 bulles."));
     }
 
     @Override

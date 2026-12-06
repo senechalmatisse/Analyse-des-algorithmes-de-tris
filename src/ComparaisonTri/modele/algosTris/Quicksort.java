@@ -17,16 +17,15 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class Quicksort extends TriImplementation {
 
     public Quicksort() {
         super(FicheAlgorithme.de("Quicksort (pivot = dernier)", Famille.PARTITION)
                 .stable(false).adaptatif(false)
-                .complexites("O(n log n)", "O(n log n)", "O(n^2) (tableau trie !)")
-                .memoire("O(log n) a O(n)")
-                .description("Partition de Lomuto, pivot = dernier element : quadratique sur un tableau trie."));
+                .complexites("O(n log n)", "O(n log n)", "O(n^2) (tableau tri\u00e9 !)")
+                .memoire("O(log n) \u00e0 O(n)")
+                .description("Choisit un pivot (ici le dernier \u00e9l\u00e9ment), place les plus petits \u00e0 gauche et les plus grands \u00e0 droite, puis recommence de chaque c\u00f4t\u00e9. Tr\u00e8s rapide en moyenne, mais catastrophique sur un tableau d\u00e9j\u00e0 tri\u00e9 avec ce choix de pivot."));
     }
 
     @Override

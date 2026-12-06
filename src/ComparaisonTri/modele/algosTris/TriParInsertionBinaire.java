@@ -14,15 +14,14 @@ import ComparaisonTri.modele.instrumentation.TableauInstrumente;
  * </p>
  *
  * @see TriImplementation
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class TriParInsertionBinaire extends TriImplementation {
 
     public TriParInsertionBinaire() {
         super(FicheAlgorithme.de("Tri par insertion binaire", Famille.INSERTION)
                 .stable(true).adaptatif(true).quadratique(true)
-                .complexites("O(n log n) comp.", "O(n^2) depl.", "O(n^2) depl.")
-                .description("Insertion avec recherche dichotomique : peu de comparaisons, mais O(n^2) deplacements."));
+                .complexites("O(n log n) comparaisons", "O(n^2) d\u00e9placements", "O(n^2) d\u00e9placements")
+                .description("Tri par insertion qui cherche la place de chaque \u00e9l\u00e9ment par dichotomie : il fait peu de comparaisons, mais autant de d\u00e9placements que le tri par insertion."));
     }
 
     @Override

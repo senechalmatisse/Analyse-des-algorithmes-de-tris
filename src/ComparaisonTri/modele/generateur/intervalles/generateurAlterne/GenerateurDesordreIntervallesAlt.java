@@ -8,7 +8,6 @@ import ComparaisonTri.modele.generateur.intervalles.GenerateurDesordreIntervalle
  * Plusieurs intervalles de desordre regulierement espaces ; les elements alternent grandes et petites valeurs (dents de scie).
  *
  * @see GenerateurDesordreIntervalles
- * @author Christopher Bird, Quentin Rondeau, Matisse Senechal, Universite de Caen Normandie, France
  */
 public class GenerateurDesordreIntervallesAlt extends GenerateurDesordreIntervalles {
 
